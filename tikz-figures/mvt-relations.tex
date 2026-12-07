@@ -1,0 +1,37 @@
+% 中值定理之间的关系 (费马引理 -> 罗尔 -> 拉格朗日/柯西)
+% 供 微积分/第一学期期中复习.tex 与 第一学期期末复习.tex 共用;
+% 椭圆间距较初版放大一倍 (所有中心坐标 x2, 椭圆尺寸不变),
+% 引用时可按页面空间用 scale 再调整大小.
+\begin{tikzpicture}[scale=0.9]
+  % 费马引理
+  \fill[yellow!70] (0.2,0) ellipse (0.8 and 0.6);
+  \draw (0.2,0) ellipse (0.8 and 0.6);
+  \node[align=center] at (0.2,0) {费马\\ 引理};
+  % 罗尔定理
+  \fill[red!70] (5.6,0) ellipse (0.85 and 0.65);
+  \draw (5.6,0) ellipse (0.85 and 0.65);
+  \node[white, align=center] at (5.6,0) {罗 尔\\ 定 理};
+  % 拉格朗日中值定理
+  \fill[blue!55] (11.0,2.0) ellipse (1.15 and 0.62);
+  \draw (11.0,2.0) ellipse (1.15 and 0.62);
+  \node[align=center] at (11.0,2.0) {拉格朗日\\ 中值定理};
+  % 柯西中值定理
+  \fill[blue!55] (11.0,-2.0) ellipse (1.05 and 0.62);
+  \draw (11.0,-2.0) ellipse (1.05 and 0.62);
+  \node[align=center] at (11.0,-2.0) {柯西\\ 中值定理};
+  % 箭头
+  \draw[->, very thick, green!55!black] (1.0,0) -- (4.75,0);
+  % 拉格朗日 -> 罗尔: 附加条件 f(a)=f(b) (标签沿箭头方向倾斜)
+  \draw[->, very thick, red] (9.85,2.05) -- (6.45,0.45);
+  \path (6.45,0.45) -- (9.85,2.05)
+    node[midway, sloped, above, red] {$f(a)=f(b)$};
+  % 柯西 -> 罗尔: 附加条件 g(x)=x 与 f(a)=f(b)
+  \draw[->, very thick, red] (9.95,-2.05) -- (6.45,-0.45);
+  \path (6.45,-0.45) -- (9.95,-2.05)
+    node[pos=0.45, sloped, above, red] {$g(x)=x$};
+  \path (6.45,-0.45) -- (9.95,-2.05)
+    node[midway, sloped, below, red] {$f(a)=f(b)$};
+  % 柯西 -> 拉格朗日: 附加条件 g(x)=x
+  \draw[->, very thick, red] (11.0,-1.38) -- (11.0,1.38);
+  \node[red, right] at (11.12,0) {$g(x)=x$};
+\end{tikzpicture}

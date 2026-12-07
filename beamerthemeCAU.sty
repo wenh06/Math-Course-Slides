@@ -1,0 +1,212 @@
+% ============================================================
+% beamerthemeCAU.sty
+% 复刻中国农业大学出版社《高等数学》课件模板 (微积分课程用)
+%   - 背景: 校园照片淡化 + 顶部绿带/飘带 + 底部绿页脚 (harvest 自原 PPT 高清渲染)
+%   - 页眉: §x.y 小节面包屑 (白色粗体, 绿带上, 仅内容页; 节标题页绿带留空系原版设计;
+%     \CAUnocrumbnum 可只显示小节名, 供复习课件等无章节号场景)
+%   - 节标题页: 居中大标题 + 黑-橙-黑渐变粗线
+%   - 封面页: 绿色波浪头图
+% 几何约定: 原 PPT 画布 13.33x7.5in (16:9); 主题内所有常量按 160x90mm
+%   基准画布调定, 加载时按 \paperheight 自动缩放, 任意 16:9 画布均适用
+%   (本仓库 fancy 模式画布为 geometry 设定的 192x108mm, 缩放因子 1.2)
+% 依赖: XeLaTeX + tikz; CJK 字体用主 preamble 的 xeCJK 配置 (黑体)
+% 路径: 背景图位于根目录 theme-images/, 本 sty 已将其加入 \graphicspath
+% 开关: main.tex 中 \ifCAUStyle 置 true 时由 fancy_style_preamble 加载本主题;
+%   编译其他课程前记得改回 false
+% 选项: [nopagenum] 关闭页脚右下角页码 (原版无页码)
+% ============================================================
+\ProvidesPackage{beamerthemeCAU}[2026/11/22 CAU-Press Advanced-Mathematics template]
+
+\newif\ifCAU@pagenum
+\CAU@pagenumtrue
+\DeclareOption{nopagenum}{\CAU@pagenumfalse}
+\ProcessOptions\relax
+
+\RequirePackage{tikz}
+\graphicspath{{theme-images/}}
+
+% ---------------- colors (sampled from theme2.xml / renders) ----------------
+\definecolor{CAUGreen}{RGB}{0,120,52}        % 页脚绿条
+\definecolor{CAUGreenMid}{RGB}{0,116,51}     % 顶部绿带
+\definecolor{CAUGreenLight}{RGB}{94,186,124} % accent2
+\definecolor{CAUOrange}{RGB}{255,153,0}      % 标题渐变线中心
+\definecolor{CAUInk}{RGB}{20,20,20}          % 正文近黑
+\definecolor{CAUExample}{RGB}{0,0,230}       % 例/注 标签蓝
+
+% ---------------- base look ----------------
+\usecolortheme{default}
+\setbeamercolor{structure}{fg=CAUGreen}
+\setbeamercolor{normal text}{fg=CAUInk, bg=}
+\setbeamercolor{alerted text}{fg=red!85!black}
+\setbeamercolor{example text}{fg=CAUExample}
+\setbeamercolor{frametitle}{fg=CAUInk}
+\setbeamercolor{section in toc}{fg=CAUInk}
+\setbeamercolor{subsection in toc}{fg=CAUInk}
+\setbeamercolor{itemize item}{fg=CAUGreen}
+\setbeamercolor{itemize subitem}{fg=CAUGreen}
+\setbeamercolor{itemize subsubitem}{fg=CAUGreenLight}
+\setbeamercolor{enumerate item}{fg=CAUGreen}
+\setbeamercolor{enumerate subitem}{fg=CAUGreen}
+\setbeamerfont{frametitle}{series=\bfseries}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize item}{$\bullet$}
+\setbeamertemplate{itemize subitem}{--}
+
+% 版心: 左右 9mm; 顶部经 headline 撑到绿带之下; 底部经 footline 避开绿条
+\setbeamersize{text margin left=9mm, text margin right=9mm}
+
+% ---------------- 画布缩放 (基准 160x90mm) ----------------
+\pgfmathsetmacro\CAU@sc{\paperheight/(90mm)}
+\pgfmathsetlengthmacro\CAU@bandht{3.7mm*\CAU@sc}    % 顶部绿带总高: 与背景图一致 (原版 3.6mm 基准, 曾为加大面包屑扩至 8mm, 已还原)
+\pgfmathsetlengthmacro\CAU@headht{6.5mm*\CAU@sc}    % headline 高: 版心顶起始 (绿带下约 2.8mm, 原版内容页同高)
+\pgfmathsetlengthmacro\CAU@footht{4.6mm*\CAU@sc}    % footline 高: 避开页脚绿条
+\pgfmathsetlengthmacro\CAU@crumbx{3.6mm*\CAU@sc}    % 面包屑左缘
+\pgfmathsetlengthmacro\CAU@crumby{1.85mm*\CAU@sc}   % 面包屑锚点距页顶 = \CAU@bandht 的一半 (垂直居中于绿带)
+\pgfmathsetmacro\CAU@crumbfs{11.5*\CAU@sc}          % 面包屑字号 (原版值, 曾应需求加大至 14 后还原)
+\pgfmathsetlengthmacro\CAU@numx{4.5mm*\CAU@sc}      % 页码右缘
+\pgfmathsetlengthmacro\CAU@numy{1.9mm*\CAU@sc}      % 页码中心距页底
+\pgfmathsetmacro\CAU@numfs{8*\CAU@sc}               % 页码字号
+\pgfmathsetlengthmacro\CAU@titlevs{49.3mm*\CAU@sc}  % 封面标题 ink 顶
+\pgfmathsetmacro\CAU@titlefs{21.5*\CAU@sc}          % 封面标题字号
+\pgfmathsetmacro\CAU@titleld{27*\CAU@sc}
+\pgfmathsetmacro\CAU@subfs{17*\CAU@sc}              % 封面副标题字号
+\pgfmathsetmacro\CAU@subld{22*\CAU@sc}
+\pgfmathsetlengthmacro\CAU@subgap{0.7mm*\CAU@sc}
+\pgfmathsetlengthmacro\CAU@semigap{11mm*\CAU@sc}    % 副标题与学期行间距
+\pgfmathsetlengthmacro\CAU@secvs{6.2mm*\CAU@sc}     % 节标题页: 标题 ink 顶 (含 topskip 等固定偏移补偿)
+\pgfmathsetmacro\CAU@secfs{22*\CAU@sc}
+\pgfmathsetmacro\CAU@secld{26*\CAU@sc}
+\pgfmathsetlengthmacro\CAU@secgap{-0.85mm*\CAU@sc}  % 标题与渐变线间距 (黑体 ink 较高, 负值补偿)
+\pgfmathsetlengthmacro\CAU@rulewd{103mm*\CAU@sc}    % 渐变粗线: 原版 8.58in
+\pgfmathsetlengthmacro\CAU@ruleht{1.04mm*\CAU@sc}
+\pgfmathsetlengthmacro\CAU@chaptocgap{6mm*\CAU@sc}  % 章目录页: 线与目录间距
+
+% ---------------- 字号: 随画布等比放大 (正文 13pt 基准; 原 11pt, 2026-12 应
+% 需求两次调大照顾教室后排可读性, frametitle 保持 12.5pt 不动; 密排内容一律
+% 用 relsize 的 \smaller[n] 相对缩小) ---------------------------------
+\pgfmathsetmacro\CAU@bodyfs{13*\CAU@sc}             % 正文/公式字号
+\pgfmathsetmacro\CAU@bodyld{16*\CAU@sc}             % 正文行距
+\pgfmathsetmacro\CAU@ftfs{12.5*\CAU@sc}             % frame 小标题字号
+\pgfmathsetmacro\CAU@ftld{15*\CAU@sc}
+\pgfmathsetmacro\CAU@semfs{11.5*\CAU@sc}            % 封面学期行字号 (沿用原版面包屑字号)
+\setbeamerfont{normal text}{size*={\CAU@bodyfs pt}{\CAU@bodyld pt}}
+\setbeamerfont{frametitle}{size*={\CAU@ftfs pt}{\CAU@ftld pt}, series=\bfseries}
+
+% ---------------- background images ----------------
+\newcommand\CAU@bgcontent{\includegraphics[width=\paperwidth,height=\paperheight]{theme-images/CAU-bg-content}}%
+\newcommand\CAU@bgtitle{\includegraphics[width=\paperwidth,height=\paperheight]{theme-images/CAU-bg-title}}%
+
+% 默认(内容页)背景
+\setbeamertemplate{background}{\CAU@bgcontent}
+
+% ---------------- headline: 绿带上的 §x.y 面包屑 ----------------
+% 内容页绿带有面包屑; 节标题页经 \CAUsectionframe 用 plain 帧跳过, 绿带留空(原版如此)
+% 编号开关: 默认显示 §x.y; 复习/总复习等无章节号的课件用 \CAUnocrumbnum 关掉
+\newif\ifCAU@crumbnum
+\CAU@crumbnumtrue
+\newcommand\CAUnocrumbnum{\CAU@crumbnumfalse}
+\newcommand\CAUcrumbnum{\CAU@crumbnumtrue}
+\newcommand\CAU@breadcrumb{%
+  \ifx\insertsubsection\empty\else
+    \ifCAU@crumbnum
+      \S\,\insertsectionnumber.\insertsubsectionnumber\quad
+    \fi
+    \insertsubsection
+  \fi}
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=west, text=white, inner sep=0pt]
+      at ([xshift=\CAU@crumbx, yshift=-\CAU@crumby]current page.north west)
+      {\fontsize{\CAU@crumbfs pt}{\CAU@crumbfs pt}\selectfont\bfseries\CAU@breadcrumb};
+  \end{tikzpicture}%
+  \rule{0pt}{\CAU@headht}}
+
+% ---------------- footline: 页脚绿条右端页码 (原版无页码, 可关) ----------------
+\ifCAU@pagenum
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=east, text=white, inner sep=0pt]
+      at ([xshift=-\CAU@numx, yshift=-\CAU@numy]current page.south east)
+      {\fontsize{\CAU@numfs pt}{\CAU@numfs pt}\selectfont\insertframenumber};
+  \end{tikzpicture}%
+  \rule{0pt}{\CAU@footht}}
+\else
+\setbeamertemplate{footline}{\rule{0pt}{\CAU@footht}}
+\fi
+
+% ---------------- frametitle: 版心内的黑体小标题(可选使用) ----------------
+\setbeamertemplate{frametitle}{%
+  {\bfseries\insertframetitle\par}%
+  \vspace{-0.4em}}
+
+% ---------------- 标题渐变粗线 (黑-橙-黑) ----------------
+% 注: 本版本 pgf 的 axis 渐变不支持三段色标(middle color 会退化为纯色),
+%     故用左右两段双色渐变拼接, 中心 C0 连续
+\newcommand\CAUgradrule[2]{%
+  \begin{tikzpicture}
+    \shade[shading=axis, left color=CAUInk, right color=CAUOrange]
+      (0,0) rectangle ({0.5*#1},#2);
+    \shade[shading=axis, left color=CAUOrange, right color=CAUInk]
+      ({0.5*#1},0) rectangle (#1,#2);
+  \end{tikzpicture}}
+
+% ---------------- 封面页 ----------------
+% 用法: \CAUtitlepage[讲者/学期]{主标题}{副标题}
+\newcommand\CAUtitlepage[3][]{%
+  \begingroup
+  \setbeamertemplate{background}{\CAU@bgtitle}%
+  \begin{frame}[plain,t]
+    \vspace*{\CAU@titlevs}
+    {\centering\fontsize{\CAU@titlefs pt}{\CAU@titleld pt}\selectfont\bfseries #2\par}
+    \vspace{-\CAU@subgap}
+    {\centering\fontsize{\CAU@subfs pt}{\CAU@subld pt}\selectfont #3\par}
+    \ifx\\#1\\\else
+      \vspace{\CAU@semigap}
+      {\centering\fontsize{\CAU@semfs pt}{\CAU@semfs pt}\selectfont #1\par}
+    \fi
+  \end{frame}
+  \endgroup}
+
+% ---------------- 节标题页 ----------------
+% 用法: \CAUsectionframe{§1.1 函数的概念与性质}
+\newcommand\CAUsectionframe[1]{%
+  \begingroup
+  \setbeamertemplate{background}{\CAU@bgcontent}%
+  \begin{frame}[plain,t]
+    \vspace*{\CAU@secvs}
+    {\centering\fontsize{\CAU@secfs pt}{\CAU@secld pt}\selectfont\bfseries #1\par}
+    \vspace{\CAU@secgap}
+    {\centering\CAUgradrule{\CAU@rulewd}{\CAU@ruleht}\par}
+  \end{frame}
+  \endgroup}
+
+% ---------------- 章首目录页 (复刻原课件章目录: 章名 + 渐变线 + 条目) ----------------
+\newcommand\CAUchapterframe[1]{%
+  \begingroup
+  \setbeamertemplate{background}{\CAU@bgcontent}%
+  \begin{frame}[plain,t]
+    \vspace*{\CAU@secvs}
+    {\centering\fontsize{\CAU@secfs pt}{\CAU@secld pt}\selectfont\bfseries #1\par}
+    \vspace{\CAU@secgap}
+    {\centering\CAUgradrule{\CAU@rulewd}{\CAU@ruleht}\par}
+    \vspace{\CAU@chaptocgap}
+    {\centering
+      \begin{minipage}{0.86\textwidth}
+        \tableofcontents[subsectionstyle=show/shaded]
+      \end{minipage}\par}
+  \end{frame}
+  \endgroup}
+
+% ---------------- 例/注 标签 (原课件样式) ----------------
+\usetikzlibrary{shapes.geometric, shapes.symbols}
+% 蓝色例题标签: \CAUli{例 1}
+\newcommand\CAUli[1]{{\color{CAUExample}\bfseries #1}}
+% 注 徽章 (蓝色星芒 + 红色"注"): 用于段首
+\newcommand\CAUzhu{%
+  \begin{tikzpicture}[baseline=(zhu.base)]
+    \node[starburst, starburst points=16, starburst point height=1.5mm,
+          draw=CAUExample, fill=orange!25, inner sep=0.8pt,
+          text=red, font=\bfseries] (zhu) {注};
+  \end{tikzpicture}}

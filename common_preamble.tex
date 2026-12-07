@@ -21,6 +21,8 @@
 \usepackage{cancel}
 % \usepackage{bigdelim}
 \usepackage{array}
+% \sout 删除线 (本机 generic/soul 变体不含 \sout, 用 calc 的 \widthof 自实现)
+\providecommand{\sout}[1]{{\rlap{\rule[-0.6ex]{\widthof{#1}}{0.45pt}}#1}}
 
 \makeatletter
 \newcommand{\Otop}{\mathbin{\mathpalette\Otop@\relax}}

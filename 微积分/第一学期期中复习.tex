@@ -1,0 +1,1287 @@
+% ============================================================
+% 微积分 · 高等数学期中考试复习 (第1-4章)
+% 自编复习册: 基于第一学期复习.pptx 的框架扩充而成 (非逐页转写);
+%   扩充内容取自第 1-4 章配套课件 (等价无穷小、切线法线、中值定理
+%   陈述、极值充分条件、微分近似计算) 及各章典型例题;
+%   末尾"往年考题选讲" 7 题选自 workspace/CAU-Courses/Calculus
+%   /source/_static/final_exams 的 2024/2025 秋微积分 I 期末卷
+%   (按期中 1-4 章范围与选择/填空题型挑选; 素材库无判断题).
+% 前置: main.tex 中 \CAUStyletrue (CAU 复刻主题)
+% 编译: python3 compile.py --target 微积分/第一学期期中复习
+% 考试: 1 小时机考; 选择题 10 题, 填空题 5 题, 判断题 5 题 (首页展示)
+% ============================================================
+
+\everymath{\displaystyle}
+% 页眉不显示 §x.y 编号 (本册非章节, 只显示小节名, 与复习课件页眉一致)
+\CAUnocrumbnum
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%           main body
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+% 单册预览: 手动推进 section/subsection 计数驱动页眉小节名 (整册连编时可删)
+\setcounter{section}{6}
+\section{期中复习}
+
+\setcounter{subsection}{0}
+\subsection{复习导引}
+
+%------------------------------------------------
+%	封面
+%------------------------------------------------
+
+\CAUtitlepage{高等数学期中考试复习}{Advanced Mathematics}
+
+%------------------------------------------------
+%	考试说明
+%------------------------------------------------
+
+\begin{frame}{期中考试说明}
+  \vspace{1mm}
+  \CAUli{考试形式}\quad 机考，考试时间 1 小时．
+
+  \vspace{0.8em}
+  \CAUli{题型与数量}
+  \begin{itemize}
+    \item 选择题（共 10 题）
+    \item 填空题（共 5 题）
+    \item 判断题（共 5 题）
+  \end{itemize}
+
+  \vspace{0.8em}
+  \CAUli{考试范围}\quad 第 1--4 章：
+  函数与极限、导数与微分、微分中值定理与导数的应用．
+\end{frame}
+
+%------------------------------------------------
+%	内容框架
+%------------------------------------------------
+
+\begin{frame}{课程内容复习}
+  \vspace{2mm}
+  \begin{enumerate}
+    \item 分析基础：函数、极限、连续（第 1--2 章）
+    \item 一元函数微分学（第 3--4 章）
+  \end{enumerate}
+\end{frame}
+
+%================================================
+%                 第 1 章 预备知识
+%================================================
+
+\setcounter{subsection}{1}
+\subsection{第1章\ 预备知识}
+
+%------------------------------------------------
+%	第 1 章目录
+%------------------------------------------------
+
+\begin{frame}{预备知识}
+  \vspace{1mm}
+  \begin{itemize}
+    \item[\S1.1] 函数的概念与性质
+    \item[\S1.2] 反函数与复合函数
+    \item[\S1.3] 基本初等函数、初等函数
+    \item[\S1.4] 函数的极坐标方程与参数方程
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------
+%	函数的概念与性质
+%------------------------------------------------
+
+\begin{frame}{函数的概念与性质}
+  \CAUli{函数的定义}\quad
+  设 $D$ 是非空数集，若对每个 $x\in D$，
+  按对应法则 $f$ 有唯一确定的实数 $y$ 与之对应，
+  则称 $f$ 是定义在 $D$ 上的函数，记作 $y=f(x)$．
+
+  \vspace{0.25em}
+  \CAUli{函数的两要素}\quad
+  \alert{定义域}（非空）与\alert{对应法则}；
+  两要素相同的函数视为同一函数．
+
+  \vspace{0.25em}
+  \CAUli{函数的几种特性}
+  \begin{itemize}
+    \item 有界性：存在 $M>0$，使 $|f(x)|\le M$ 于区间 $I$；
+    \item 单调性：区间内 $x_{1}<x_{2}\Rightarrow f(x_{1})<f(x_{2})$
+          （单调增加），反之为单调减少；
+    \item 奇偶性：$f(-x)=-f(x)$（奇），$f(-x)=f(x)$（偶），
+          图像分别关于原点、$y$ 轴对称；
+    \item 周期性：存在正数 $T$ 使 $f(x+T)=f(x)$．
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------
+%	反函数、复合函数与初等函数
+%------------------------------------------------
+
+\begin{frame}{反函数、复合函数与初等函数}
+  \CAUli{反函数}\quad
+  设 $y=f(x)$ 在定义域上\alert{单调}，
+  则由 $y=f(x)$ 可唯一解出 $x=\varphi(y)$，
+  称为反函数（习惯上记作 $y=f^{-1}(x)$）；
+  反函数与直接函数的图像关于直线 $y=x$ 对称．
+
+  \vspace{0.25em}
+  \CAUli{复合函数}\quad
+  若 $u=\varphi(x)$ 的值域落在 $y=f(u)$ 的定义域内，
+  则 $y=f[\varphi(x)]$ 是复合函数；
+  复合的条件：\alert{内层函数的值域与外层函数的定义域的交集非空}．
+
+  \vspace{0.25em}
+  \CAUli{基本初等函数}\quad
+  幂函数、指数函数、对数函数、三角函数、反三角函数五类．
+
+  \vspace{0.25em}
+  \CAUli{初等函数}\quad
+  由常数和基本初等函数经过\alert{有限次}四则运算与
+  有限次函数复合所得到的、可用一个式子表示的函数．
+\end{frame}
+
+%------------------------------------------------
+%	极坐标方程与参数方程
+%------------------------------------------------
+
+\begin{frame}{函数的极坐标方程与参数方程}
+  \CAUli{函数的极坐标方程}
+
+  \vspace{0.2em}
+  \begin{columns}
+    \begin{column}{0.42\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.85]
+          \draw[->] (0,0) -- (2.9,0) node[below right] {$x$};
+          \draw[->] (0,0) -- (0,2.2);
+          \node[below left] at (0,0) {$O$};
+          % 极径 r 与极角 \theta
+          \draw[thick, blue] (0,0) -- (50:2.5) node[above] {$P$};
+          \node[above left] at (25:1.4) {$r$};
+          \draw[<->] (0.65,0) arc[start angle=0, end angle=50,
+            radius=0.65];
+          \node at (23:0.95) {$\theta$};
+          % 铅垂虚线
+          \draw[dotted] (50:0.5) arc[start angle=50, end angle=90,
+            radius=0.5];
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \vspace{-1.2em}
+      \[
+        \left\{\begin{array}{l}
+          x=r\cos\theta\\
+          y=r\sin\theta
+        \end{array}\right.
+        \qquad
+        \left\{\begin{array}{l}
+          r=\sqrt{x^{2}+y^{2}}\\[0.5em]
+          \tan\theta=\dfrac{y}{x}\ \ (x\ne0)
+        \end{array}\right.
+      \]
+    \end{column}
+  \end{columns}
+
+  \vspace{0.4em}
+  \CAUli{函数的参数方程}
+  \[
+    \left\{\begin{array}{l}
+      x=\varphi(t)\\
+      y=\psi(t)
+    \end{array}\right.
+    ,\quad t\in D.
+  \]
+\end{frame}
+
+%------------------------------------------------
+%	第 1 章典型例题
+%------------------------------------------------
+
+\begin{frame}{典型例题}
+  \CAUli{例~1}\quad 函数 $y=e^{\frac{1}{\sin ^{2}x}}$ 由哪些函数复合而成？
+
+  \vspace{0.3em}
+  \CAUli{解}\quad 由外层往里拆：
+  $y=e^{u}$，\ $u=\dfrac{1}{v}$，\ $v=w^{2}$，\ $w=\sin x$．
+
+  \vspace{0.6em}
+  \CAUli{例~2}\quad 将极坐标方程 $r=6\cos\theta$ 化为直角坐标方程．
+
+  \vspace{0.3em}
+  \CAUli{解}\quad 两边同乘 $r$：
+  $r^{2}=6r\cos\theta$，即
+  $\boxed{x^{2}+y^{2}=6x}$（圆心 $(3,0)$、半径 $3$ 的圆）．
+\end{frame}
+
+%================================================
+%                第 2 章 极限与连续
+%================================================
+
+\setcounter{subsection}{2}
+\subsection{第2章\ 极限与连续}
+
+%------------------------------------------------
+%	第 2 章目录
+%------------------------------------------------
+
+\begin{frame}{极限与连续}
+  \vspace{0.5mm}
+  \begin{itemize}
+    \item[\S2.1] 数列的极限
+    \item[\S2.2] 函数的极限
+    \item[\S2.3] 极限运算法则
+    \item[\S2.4] 极限存在准则与重要极限
+    \item[\S2.5] 无穷大量与无穷小量
+    \item[\S2.6] 函数的连续性和间断点
+    \item[\S2.7] 闭区间上连续函数的性质
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------
+%	数列与函数的极限
+%------------------------------------------------
+
+\begin{frame}{数列与函数的极限}
+  \CAUli{数列极限}\quad $\varepsilon$--$N$ 定义，思想，几何意义：
+  \[
+    \lim_{n\rightarrow\infty}x_{n}=l
+    \Leftrightarrow
+    \forall\varepsilon>0,\ \exists N\in\mathbb{Z}^{+},
+    \text{使得当 } n>N \text{ 时，恒有 }
+    |x_{n}-l|<\varepsilon.
+  \]
+
+  \vspace{0.2em}
+  \CAUli{收敛数列的性质}\quad
+  唯一性；有界性；保号性．
+
+  \vspace{0.2em}
+  \CAUli{函数极限}\quad $\varepsilon$--$\delta$ 定义，几何意义：
+  \[
+    \lim_{x\rightarrow x_{0}}f(x)=A
+    \Leftrightarrow
+    \forall\varepsilon>0,\ \exists\delta>0,
+    \text{使得当 } 0<|x-x_{0}|<\delta \text{ 时，总有 }
+    \left|f(x)-A\right|<\varepsilon.
+  \]
+
+  \vspace{0.2em}
+  \CAUli{函数极限的性质}\quad
+  唯一性；局部有界性；局部保号性．
+
+  \vspace{0.2em}
+  \CAUli{函数的左右极限}\quad
+  $\lim\limits_{x\rightarrow x_{0}}f(x)=A
+  \Leftrightarrow f_{-}(x_{0})=f_{+}(x_{0})=A$；
+  用于判定分段函数分段点处的极限存在性．
+\end{frame}
+
+%------------------------------------------------
+%	极限运算法则
+%------------------------------------------------
+
+\begin{frame}{极限运算法则}
+  \CAUli{1. 极限的四则运算法则及其推论}；
+
+  \vspace{0.15em}
+  \CAUli{2. 复合函数的极限运算法则}\quad
+  （注意使用条件）．
+
+  \vspace{0.4em}
+  \begin{center}
+    \colorbox{yellow!30}{%
+      \begin{minipage}{0.9\textwidth}
+        \centering
+        求 $\lim\limits_{x\rightarrow x_{0}}f[\varphi(x)]$
+        \quad
+        $\xrightarrow[\ \text{求 }\lim\limits_{x\rightarrow x_{0}}
+          \varphi(x)=a\ ]{\ \text{代 } u=\varphi(x)\ }$
+        \quad
+        求 $\lim\limits_{u\rightarrow a}f(u)$
+      \end{minipage}}
+  \end{center}
+
+  \vspace{0.2em}
+  \alert{充分条件}（额外要求）：
+  $\exists\delta_{0}>0$，当 $x\in\mathring{U}(x_{0},\delta_{0})$ 时，
+  $\varphi(x)\neq a$．
+
+  \vspace{0.3em}
+  \CAUli{3. 极限求法}\quad
+  多项式函数直接代入；消去零因子；作代换；
+  利用左右极限求分段函数分段点处极限等．
+\end{frame}
+
+%------------------------------------------------
+%	极限存在准则与两个重要极限
+%------------------------------------------------
+
+\begin{frame}{极限存在准则与两个重要极限}
+  \CAUli{1. 两个准则}\quad
+  夹逼准则；单调有界准则．
+
+  \vspace{0.3em}
+  \CAUli{2. 两个重要极限}
+  \[
+    \lim_{x\rightarrow0}\frac{\sin x}{x}=1;
+    \qquad
+    \lim_{x\rightarrow0}\left(1+x\right)^{\frac{1}{x}}=e.
+  \]
+
+  \vspace{0.2em}
+  如果 $u\rightarrow0$（$u$ 是自变量或函数），仍有
+  \[
+    \lim_{u\rightarrow0}\frac{\sin u}{u}=1;
+    \qquad
+    \lim_{u\rightarrow0}\left(1+u\right)^{\frac{1}{u}}=e.
+  \]
+\end{frame}
+
+%------------------------------------------------
+%	无穷小与无穷大
+%------------------------------------------------
+
+\begin{frame}{无穷小与无穷大}
+  \CAUli{定义}\quad
+  极限为零的变量称为\alert{无穷小}；
+  绝对值无限增大的变量称为\alert{无穷大}．
+
+  \vspace{0.25em}
+  \CAUli{无穷大与无穷小的关系}\quad
+  在自变量的同一变化过程中，
+  无穷大的倒数是无穷小；
+  恒不为零的无穷小的倒数是无穷大．
+
+  \vspace{0.25em}
+  \CAUli{无穷小的运算性质}
+  \begin{itemize}
+    \item 有限个无穷小的和仍是无穷小；
+    \item 有限个无穷小的乘积仍是无穷小；
+    \item 有界量与无穷小的乘积是无穷小
+          （如 $\lim\limits_{x\rightarrow\infty}\dfrac{\sin x}{x}=0$）．
+  \end{itemize}
+
+  \vspace{0.25em}
+  \CAUzhu\ 无穷小（大）描述的是变量的\alert{变化趋势}，
+  很小的非零常数不是无穷小；
+  关于无穷大的问题都可转化为无穷小来讨论．
+\end{frame}
+
+%------------------------------------------------
+%	无穷小的比较
+%------------------------------------------------
+
+\begin{frame}{无穷小的比较}
+  设同一过程中 $\alpha(x)\ne0$，$\beta(x)$ 都是无穷小：
+
+  \vspace{0.15em}
+  \CAUli{高阶}\quad $\lim\dfrac{\beta}{\alpha}=0$，
+  记作 $\beta=o(\alpha)$；
+
+  \vspace{0.15em}
+  \CAUli{同阶}\quad $\lim\dfrac{\beta}{\alpha}=C\ne0$；\qquad
+  \CAUli{等价}\quad $\lim\dfrac{\beta}{\alpha}=1$，
+  记作 $\beta\sim\alpha$；
+
+  \vspace{0.15em}
+  \CAUli{$k$ 阶}\quad $\lim\dfrac{\beta}{\alpha^{k}}=C\ne0$．
+
+  \vspace{0.4em}
+  \CAUli{等价代换定理}\quad
+  设 $\alpha\sim\alpha'$，$\beta\sim\beta'$，
+  且 $\lim\dfrac{\beta'}{\alpha'}$ 存在，则
+  \[
+    \lim\frac{\beta}{\alpha}
+    =\lim\frac{\beta'}{\alpha'};
+    \qquad
+    \lim\left[\alpha f\right]=\lim\left[\alpha' f\right].
+  \]
+
+  \vspace{0.15em}
+  \CAUzhu\ 等价代换用于乘除因子；
+  加减项一般不能随意替换．
+\end{frame}
+
+%------------------------------------------------
+%	常用等价无穷小
+%------------------------------------------------
+
+\begin{frame}{$x\rightarrow0$ 时的常用等价无穷小}
+  \begin{center}
+    \begin{tabular}{cccc}
+      $\sin x\sim x$ \quad & $\tan x\sim x$ \quad &
+      $\arcsin x\sim x$ \quad & $\arctan x\sim x$ \\[0.7em]
+      $\ln(1+x)\sim x$ \quad & $e^{x}-1\sim x$ \quad &
+      \multicolumn{2}{l}{$1-\cos x\sim\dfrac{1}{2}x^{2}$} \\[0.7em]
+      \multicolumn{2}{l}{$a^{x}-1\sim x\ln a$\ $(a>0,\ a\ne1)$} \quad &
+      \multicolumn{2}{l}{$(1+x)^{\alpha}-1\sim\alpha x$\ $(\alpha\ne0)$} \\
+    \end{tabular}
+  \end{center}
+
+  \vspace{0.6em}
+  \CAUzhu\ 牢记并会选用：等价无穷小代换是求极限最常用的方法之一，
+  注意适用条件．
+\end{frame}
+
+%------------------------------------------------
+%	函数的连续性
+%------------------------------------------------
+
+\begin{frame}{函数的连续性}
+  \CAUli{函数在一点处连续的定义}
+  \[
+    f(x) \text{ 在 } x_{0} \text{ 处连续}
+    \Leftrightarrow
+    \forall\varepsilon>0,\ \exists\delta>0,
+    \text{当 } \left|x-x_{0}\right|<\delta \text{ 时，总有 }
+    \left|f(x)-f(x_{0})\right|<\varepsilon.
+  \]
+
+  \vspace{0.2em}
+  \CAUzhu\ 注：
+  \begin{enumerate}
+    \item 该函数在 $x_{0}$ 的某个邻域内有定义；
+    \item 当 $x\rightarrow x_{0}$ 时，该函数极限存在，
+          即 $\lim\limits_{x\rightarrow x_{0}}f(x)$ 存在；
+    \item 该函数在 $x\rightarrow x_{0}$ 的极限值等于函数值
+          $f(x_{0})$，即
+          $\lim\limits_{x\rightarrow x_{0}}f(x)=f(x_{0})$．
+  \end{enumerate}
+
+  \vspace{0.2em}
+  三条缺一不可；连续 $\Leftrightarrow$ 既左连续又右连续．
+\end{frame}
+
+%------------------------------------------------
+%	间断点分类
+%------------------------------------------------
+
+\begin{frame}{函数间断点分类}
+  \CAUli{第一类间断点}：可去型，跳跃型（左右极限都存在）；\qquad
+  {\color{red}第二类间断点}：无穷型，振荡型．
+
+  \vspace{0.2em}
+  \begin{center}
+    \begin{tikzpicture}[scale=0.6]
+      % ---- 可去型 ----
+      \begin{scope}[xshift=-3cm]
+        \draw[->] (-0.3,0) -- (3.6,0) node[below] {$x$};
+        \draw[->] (0,-0.3) -- (0,2.8) node[left] {$y$};
+        \node[below left] at (0,0) {$O$};
+        \draw[dashed] (1.8,0) -- (1.8,1.5);
+        \draw[thick, blue] plot[smooth]
+          coordinates {(0.15,0.05) (0.9,0.62) (1.55,1.28) (1.8,1.5)
+            (2.3,1.85) (3.1,2.45)};
+        \draw[thick, blue, fill=white] (1.8,1.5) circle (0.09);
+        \node[below] at (1.8,-0.12) {$x_{0}$};
+        \node[blue] at (5.0,2.3) {可去型};
+      \end{scope}
+      % ---- 跳跃型 ----
+      \begin{scope}[xshift=-3cm, yshift=-5.5cm]
+        \draw[->] (-0.3,0) -- (3.6,0) node[below] {$x$};
+        \draw[->] (0,-0.3) -- (0,2.8) node[left] {$y$};
+        \node[below left] at (0,0) {$O$};
+        \draw[dashed] (1.8,0) -- (1.8,2.0);
+        \draw[thick, blue] plot[smooth]
+          coordinates {(0.1,0.35) (0.7,0.6) (1.3,0.75) (1.8,0.85)};
+        \draw[thick, blue] plot[smooth]
+          coordinates {(1.8,1.5) (2.4,1.85) (2.9,1.8) (3.35,1.62)};
+        \draw[thick, blue, fill=white] (1.8,1.5) circle (0.09);
+        \node[below] at (1.8,-0.12) {$x_{0}$};
+        \node[blue] at (5.0,2.3) {跳跃型};
+      \end{scope}
+      % ---- 无穷型 ----
+      \begin{scope}[xshift=6.6cm]
+        \draw[->] (-0.3,0) -- (3.6,0) node[below] {$x$};
+        \draw[->] (0,-2.3) -- (0,2.3) node[left] {$y$};
+        \node[below left] at (0,0) {$O$};
+        \draw[dashed] (1.8,0) -- (1.8,2.3);
+        \draw[thick, red] plot[smooth]
+          coordinates {(0.15,0.42) (0.8,0.72) (1.35,1.3) (1.7,2.15)};
+        \draw[thick, red] plot[smooth]
+          coordinates {(1.9,-2.15) (2.3,-1.35) (2.85,-0.72) (3.4,-0.45)};
+        \node[below] at (1.8,-0.12) {$x_{0}$};
+        \node[red] at (5.0,1.9) {无穷型};
+      \end{scope}
+      % ---- 振荡型 ----
+      \begin{scope}[xshift=6.6cm, yshift=-5.5cm]
+        \draw[->] (-0.3,0) -- (3.6,0) node[below] {$x$};
+        \draw[->] (0,-2.3) -- (0,2.3) node[left] {$y$};
+        \node[below left] at (0,0) {$O$};
+        \draw[dashed] (0,1.6) -- (2.0,1.6);
+        \draw[dashed] (0,-1.6) -- (2.0,-1.6);
+        \draw[thick, red]
+          plot[smooth, samples=420, domain=0.03:1.49]
+          ({1.55-\x}, {1.35*sin(deg(1.0/\x))});
+        \draw[thick, red] plot[smooth]
+          coordinates {(1.62,-0.2) (2.2,1.0) (2.9,1.3) (3.4,1.25)};
+        \node[below] at (1.55,-0.12) {$x_{0}$};
+        \node[red] at (5.0,1.9) {振荡型};
+      \end{scope}
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+%------------------------------------------------
+%	初等函数的连续性 + 闭区间性质
+%------------------------------------------------
+
+\begin{frame}{初等函数的连续性与闭区间上连续函数的性质}
+  \CAUli{初等函数的连续性}\quad
+  一切初等函数在其定义区间内连续；
+  求极限的另一种方法——\alert{代入法}．
+
+  \vspace{0.4em}
+  \CAUli{闭区间上连续函数的性质}
+  \begin{itemize}
+    \item 最大最小值定理；有界性定理；
+    \item 零点存在定理（根的存在性定理）；介值定理．
+  \end{itemize}
+
+  \vspace{0.3em}
+  \CAUzhu\ 注意条件：1．闭区间；2．连续函数．
+  这两点不满足，上述定理不一定成立．
+\end{frame}
+
+%------------------------------------------------
+%	第 2 章典型例题
+%------------------------------------------------
+
+\begin{frame}{典型例题}
+  \CAUli{例~1}\quad 求 $\lim\limits_{x\rightarrow0}\dfrac{\tan 2x}{\sin 4x}$．
+
+  \vspace{0.3em}
+  \CAUli{解}\quad 当 $x\rightarrow0$ 时，
+  $\tan 2x\sim 2x$，$\sin 4x\sim 4x$，所以
+  \[
+    \lim_{x\rightarrow0}\frac{\tan 2x}{\sin 4x}
+    =\lim_{x\rightarrow0}\frac{2x}{4x}
+    =\frac{1}{2}.
+  \]
+
+  \vspace{0.4em}
+  \CAUli{例~2}\quad 求 $\lim\limits_{x\rightarrow\infty}\dfrac{\sin x}{x}$．
+
+  \vspace{0.3em}
+  \CAUli{解}\quad $|\sin x|\le 1$ 是有界量，
+  $\dfrac{1}{x}\rightarrow0$ 是无穷小，
+  由\alert{有界量} $\times$ \alert{无穷小} $=$ 无穷小，得
+  \[
+    \lim_{x\rightarrow\infty}\frac{\sin x}{x}=0.
+  \]
+\end{frame}
+
+%================================================
+%               第 3 章 导数与微分
+%================================================
+
+\setcounter{subsection}{3}
+\subsection{第3章\ 导数与微分}
+
+%------------------------------------------------
+%	第 3 章目录
+%------------------------------------------------
+
+\begin{frame}{导数与微分}
+  \vspace{1mm}
+  \begin{itemize}
+    \item[\S3.1] 导数的概念
+    \item[\S3.2] 求导法则
+    \item[\S3.3] 高阶导数
+    \item[\S3.4] 函数的微分
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------
+%	导数的概念
+%------------------------------------------------
+
+\begin{frame}{导数的概念}
+  \CAUli{定义}\quad 设函数 $y=f(x)$ 在 $x_{0}$ 的某邻域内有定义，
+  若增量比极限
+  \[
+    f'(x_{0})
+    =\lim_{\Delta x\rightarrow0}\frac{\Delta y}{\Delta x}
+    =\lim_{\Delta x\rightarrow0}
+     \frac{f(x_{0}+\Delta x)-f(x_{0})}{\Delta x}
+  \]
+  存在，则称 $f(x)$ 在 $x_{0}$ 处可导．
+
+  \vspace{0.2em}
+  \CAUli{可导与左右导数}\quad
+  $f'(x_{0})=a
+  \Leftrightarrow f'_{-}(x_{0})=f'_{+}(x_{0})=a$．
+
+  \vspace{0.2em}
+  \CAUli{可导性与连续性的关系}\quad
+  \alert{可导 $\Rightarrow$ 连续；连续 $\nRightarrow$ 可导}；
+  不连续，一定不可导．
+  （如 $f(x)=|x|$ 在 $x=0$ 处连续但不可导．）
+
+  \vspace{0.2em}
+  \CAUli{导数的实质}\quad
+  变化率——增量比的极限；
+  求导数的最基本的方法：由定义求导数．
+\end{frame}
+
+%------------------------------------------------
+%	导数的几何意义: 切线与法线
+%------------------------------------------------
+
+\begin{frame}{导数的几何意义 -- 切线与法线}
+  \CAUli{切线}\quad
+  若 $f(x)$ 在 $x_{0}$ 可导，则曲线 $y=f(x)$ 在点
+  $(x_{0},f(x_{0}))$ 处切线的斜率为 $f'(x_{0})$，
+  切线方程为
+  \[
+    y-f(x_{0})=f'(x_{0})(x-x_{0});
+  \]
+  当 $f'(x_{0})=\infty$ 时，切线为铅直切线 $x=x_{0}$．
+
+  \vspace{0.3em}
+  \CAUli{法线}\quad
+  过切点且与切线垂直的直线；
+  当 $f'(x_{0})\ne0$ 时，法线斜率为 $-\dfrac{1}{f'(x_{0})}$，
+  法线方程为
+  \[
+    y-f(x_{0})=-\frac{1}{f'(x_{0})}(x-x_{0}).
+  \]
+
+  \vspace{0.3em}
+  \CAUli{例}\quad 曲线 $y=x^{2}+1$ 在点 $(1,2)$ 处的切线方程？
+  \quad $y'=2x$，$k=y'(1)=2$，切线 $y=2x$．
+\end{frame}
+
+%------------------------------------------------
+%	求导法则 (一)
+%------------------------------------------------
+
+\begin{frame}{求导法则（一）}
+  \CAUli{1. 函数的和、差、积、商的求导法则}（注意成立条件）
+  \[
+    \left[u(x)\cdot v(x)\right]'=u'(x)v(x)+u(x)v'(x);
+    \qquad
+    \left[\frac{u(x)}{v(x)}\right]'
+    =\frac{u'(x)v(x)-u(x)v'(x)}{v^{2}(x)}.
+  \]
+
+  \vspace{0.2em}
+  \CAUli{2. 复合函数的求导链式法则}（关键把握复合结构）
+  \[
+    y=f\left[\varphi(x)\right]:
+    \quad
+    \frac{dy}{dx}=f'(u)\cdot\varphi'(x)
+    \quad\text{或}\quad
+    \frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}.
+  \]
+
+  \vspace{0.2em}
+  \CAUli{3. 反函数的求导法则}\quad（要求严格单调连续）
+  \[
+    f'(x)=\frac{1}{[f^{-1}(y)]'}
+    \quad\text{或}\quad
+    \frac{dy}{dx}=\frac{1}{\frac{dx}{dy}}.
+  \]
+\end{frame}
+
+%------------------------------------------------
+%	求导法则 (二)
+%------------------------------------------------
+
+\begin{frame}{求导法则（二）}
+  \CAUli{4. 隐函数的求导法则}\quad
+  直接对方程两边求导（把 $y$ 看成 $x$ 的函数）．
+
+  \vspace{0.3em}
+  \CAUli{5. 对数求导法}\quad
+  对方程两边取对数，按隐函数的求导法则求导；
+  实质上是利用复合函数及反函数的求导法则；
+  适用于幂指函数与多项连乘除的函数．
+
+  \vspace{0.3em}
+  \CAUli{6. 参数方程求导}\quad
+  \[
+    \left\{\begin{array}{l}
+      x=\varphi(t),\\
+      y=\psi(t),
+    \end{array}\right.
+    \qquad
+    \frac{dy}{dx}=\frac{\psi'(t)}{\varphi'(t)}
+    \quad\text{或}\quad
+    \frac{dy}{dx}
+    =\frac{\dfrac{dy}{dt}}{\dfrac{dx}{dt}}.
+  \]
+\end{frame}
+
+%------------------------------------------------
+%	基本初等函数的导数公式
+%------------------------------------------------
+
+\begin{frame}{基本初等函数的导数公式}
+  % {\smaller[1]
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \begin{align*}
+        &(1)\ (C)'=0\ (C\text{ 为常数})\\
+        &(2)\ (x^{\mu})'=\mu x^{\mu-1}\ (\mu\text{ 为任意实数})\\
+        &(3)\ (\sin x)'=\cos x\\
+        &(4)\ (\cos x)'=-\sin x\\
+        &(5)\ (\tan x)'=\sec^{2}x\\
+        &(6)\ (\cot x)'=-\csc^{2}x\\
+        &(7)\ (\sec x)'=\sec x\tan x\\
+        &(8)\ (\csc x)'=-\csc x\cot x\\
+        &(9)\ (\log_{a}x)'=\frac{1}{x\ln a}
+            \ (a>0\ \text{且}\ a\ne1)\\
+        &\hphantom{(9)}\ \text{特别地}\ (\ln x)'=\frac{1}{x}
+      \end{align*}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{align*}
+        &(10)\ (a^{x})'=a^{x}\ln a\ (a>0\ \text{且}\ a\ne1)\\
+        &\hphantom{(10)}\ \text{特别地}\ (e^{x})'=e^{x}\\
+        &(11)\ (\arcsin x)'=\frac{1}{\sqrt{1-x^{2}}}\\
+        &(12)\ (\arccos x)'=-\frac{1}{\sqrt{1-x^{2}}}\\
+        &(13)\ (\arctan x)'=\frac{1}{1+x^{2}}\\
+        &(14)\ (\operatorname{arccot}x)'=-\frac{1}{1+x^{2}}
+      \end{align*}
+    \end{column}
+  \end{columns}
+  % }
+
+  \vspace{0.2em}
+  \CAUzhu\ 牢记基本初等函数的导数公式和求导法则．
+\end{frame}
+
+%------------------------------------------------
+%	高阶导数
+%------------------------------------------------
+
+\begin{frame}{高阶导数}
+  \CAUli{1. 高阶导数的定义}\quad
+  导函数求导得 2 阶导数，归纳定义得 $n$ 阶导数．
+
+  \vspace{0.15em}
+  \CAUli{2. 几个基本初等函数的高阶导数公式}
+  \[
+    \begin{aligned}
+      &(1)\ (\sin x)^{(n)}
+          =\sin\left(x+n\cdot\frac{\pi}{2}\right);\qquad
+       (2)\ (\cos x)^{(n)}
+          =\cos\left(x+n\cdot\frac{\pi}{2}\right);\\[0.4em]
+      &(3)\ \left(e^{x}\right)^{(n)}=e^{x};\qquad
+       (4)\ \left(x^{n}\right)^{(m)}
+          =\begin{cases}
+            n(n-1)\cdots(n-m+1)x^{n-m}, & m<n,\\
+            n!, & m=n,\\
+            0, & m>n.
+          \end{cases}
+    \end{aligned}
+  \]
+
+  \vspace{0.15em}
+  \CAUli{3. 高阶导数的运算法则}\quad
+  \alert{莱布尼兹公式}
+  \[
+    (u\cdot v)^{(n)}
+    =\sum_{k=0}^{n}C_{n}^{k}\,u^{(n-k)}v^{(k)}.
+  \]
+\end{frame}
+
+%------------------------------------------------
+%	函数的微分
+%------------------------------------------------
+
+\begin{frame}{函数的微分}
+  \CAUli{1. 微分的定义}\quad
+  $\Delta y=A\Delta x+o(\Delta x)$ 时，
+  线性主部 $A\Delta x$ 称为微分，
+  即 $dy=f'(x)dx$；
+  \alert{可导 $\Leftrightarrow$ 可微}．
+
+  \vspace{0.15em}
+  \CAUli{2. 微分的实质}\quad
+  函数增量的近似值；切线纵坐标对应的增量：
+  $\Delta y\approx dy\left|_{x=x_{0}}\right.=f'(x_{0})dx$．
+
+  \vspace{0.15em}
+  \CAUli{3. 微分的求法}\quad 基本微分公式与微分运算法则：
+  \[
+    \begin{aligned}
+      &(1)\ d(c_{1}f+c_{2}g)=c_{1}df+c_{2}dg;\qquad
+       (2)\ d(f\cdot g)=gdf+fdg;\\[0.3em]
+      &(3)\ d\left(\frac{f}{g}\right)=\frac{gdf-fdg}{g^{2}};\qquad
+       (4)\ dx=\frac{dy}{f'(x)}\quad(\text{反函数});\\[0.3em]
+      &(5)\ d[f(g(x))]=f'(g(x))g'(x)dx\quad(\text{微分形式不变性}).
+    \end{aligned}
+  \]
+
+  \vspace{0.15em}
+  \CAUli{4. 微分在近似计算中的应用}\quad
+  \[
+    f(x_{0}+\Delta x)\approx f(x_{0})+f'(x_{0})\Delta x.
+  \]
+\end{frame}
+
+%------------------------------------------------
+%	第 3 章典型例题
+%------------------------------------------------
+
+\begin{frame}{典型例题}
+  \CAUli{例~1}\quad 求由方程 $y=x\ln y$ 确定的隐函数的导数 $y'$．
+
+  \vspace{0.25em}
+  \CAUli{解}\quad 两边对 $x$ 求导：
+  $y'=\ln y+\dfrac{x}{y}\,y'$，
+  解出
+  \[
+    y'=\frac{y\ln y}{y-x}
+    =\frac{(\ln y)^{2}}{\ln y-1}.
+  \]
+
+  \vspace{0.5em}
+  \CAUli{例~2}\quad 设 $y=\ln\left(x+\sqrt{1+x^{2}}\right)$，求 $y'$．
+
+  \vspace{0.25em}
+  \CAUli{解}\quad 由链式法则，
+  \[
+    y'=\frac{1}{x+\sqrt{1+x^{2}}}
+       \left(1+\frac{x}{\sqrt{1+x^{2}}}\right)
+     =\frac{1}{\sqrt{1+x^{2}}}.
+  \]
+\end{frame}
+
+%================================================
+%        第 4 章 微分中值定理与导数的应用
+%================================================
+
+\setcounter{subsection}{4}
+\subsection{第4章\ 微分中值定理与导数的应用}
+
+%------------------------------------------------
+%	第 4 章目录
+%------------------------------------------------
+
+\begin{frame}{微分中值定理与导数的应用}
+  \vspace{0.5mm}
+  \begin{itemize}
+    \item[\S4.1] 微分中值定理
+    \item[\S4.2] 洛必达法则
+    \item[\S4.3] 泰勒(Taylor)公式
+    \item[\S4.4] 函数的单调性
+    \item[\S4.5] 函数的极值与最值
+    \item[\S4.6] 曲线的凹凸性与渐近线
+    \item[\S4.7] 函数作图
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------
+%	四大中值定理陈述
+%------------------------------------------------
+
+\begin{frame}{微分中值定理}
+  \CAUli{费马引理}\quad
+  $f(x)$ 在 $x_{0}$ 的某邻域内有定义且 $f'(x_{0})$ 存在，
+  若 $x_{0}$ 是极值点，则 $f'(x_{0})=0$
+  （导数为零的点称为\alert{驻点}）．
+
+  \vspace{0.25em}
+  \CAUli{罗尔(Rolle)中值定理}\quad
+  $f(x)$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，
+  且 $f(a)=f(b)$，
+  则至少存在一点 $\xi\in(a,b)$，使
+  $f'(\xi)=0$．
+
+  \vspace{0.25em}
+  \CAUli{拉格朗日(Lagrange)中值定理}\quad
+  $f(x)$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，
+  则至少存在一点 $\xi\in(a,b)$，使
+  \[
+    f'(\xi)=\frac{f(b)-f(a)}{b-a};
+    \qquad\text{又可写作}\quad
+    f(b)-f(a)=f'(\xi)(b-a).
+  \]
+
+  \vspace{0.2em}
+  \CAUli{柯西(Cauchy)中值定理}\quad
+  $f(x),g(x)$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，
+  且 $g'(x)\ne0$，则至少存在一点 $\xi\in(a,b)$，使
+  \[
+    \frac{f(b)-f(a)}{g(b)-g(a)}=\frac{f'(\xi)}{g'(\xi)}.
+  \]
+\end{frame}
+
+%------------------------------------------------
+%	中值定理关系图
+%------------------------------------------------
+
+\begin{frame}{中值定理之间的关系}
+  \vspace{-0.4em}
+  \begin{center}
+    % 中值定理关系图 (与期末复习共用): tikz-figures/mvt-relations
+    \input{tikz-figures/mvt-relations}
+  \end{center}
+
+  \vspace{0.1em}
+  \CAUzhu\ 注意定理成立的条件；条件只是\alert{充分}的．
+\end{frame}
+
+%------------------------------------------------
+%	洛必达法则
+%------------------------------------------------
+
+\begin{frame}{洛必达法则}
+  \CAUli{适用类型}\quad
+  直接用于 $\dfrac{0}{0}$ 型与 $\dfrac{\infty}{\infty}$ 型未定式：
+  在 $\lim\dfrac{f'(x)}{g'(x)}$ 存在（或为 $\infty$）时，
+  \[
+    \lim\frac{f(x)}{g(x)}=\lim\frac{f'(x)}{g'(x)}.
+  \]
+
+  \vspace{0.3em}
+  \CAUli{其他未定式的转化}
+  \[
+    0\cdot\infty,\ \infty-\infty
+    \ \xrightarrow{\ \text{变形/通分/取倒数}\ }\
+    \frac{0}{0}\ \text{或}\ \frac{\infty}{\infty};
+    \qquad
+    0^{0},\ 1^{\infty},\ \infty^{0}
+    \ \xrightarrow{\ \text{取对数}\ }\
+    0\cdot\infty.
+  \]
+
+  \vspace{0.2em}
+  \CAUzhu\ 每次使用前必须验型；
+  综合运用等价无穷小代换、重要极限可简化运算．
+\end{frame}
+
+%------------------------------------------------
+%	泰勒公式
+%------------------------------------------------
+
+\begin{frame}{泰勒(Taylor)公式}
+  \CAUli{数学思想}——\alert{多项式局部逼近}．
+
+  \vspace{0.3em}
+  \CAUli{皮亚诺(Peano)余项}
+  \[
+    f(x)=f(x_{0})+\frac{f'(x_{0})}{1!}(x-x_{0})
+    +\cdots+\frac{f^{(n)}(x_{0})}{n!}(x-x_{0})^{n}
+    +o\left((x-x_{0})^{n}\right),
+  \]
+
+  \vspace{0.1em}
+  \CAUli{拉格朗日(Lagrange)余项}
+  \[
+    f(x)=f(x_{0})+\frac{f'(x_{0})}{1!}(x-x_{0})
+    +\cdots+\frac{f^{(n)}(x_{0})}{n!}(x-x_{0})^{n}
+    +\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_{0})^{n+1}.
+  \]
+
+  \vspace{0.2em}
+  \CAUzhu\ 熟记常用函数的麦克劳林公式（下页）．
+\end{frame}
+
+%------------------------------------------------
+%	常用麦克劳林公式
+%------------------------------------------------
+
+\begin{frame}{常用函数的麦克劳林公式}
+  % \smaller[1]
+  \begin{align*}
+    &(1)\ e^{x}=1+x+\frac{x^{2}}{2!}+\cdots+\frac{x^{n}}{n!}+o(x^{n})\\[0.4em]
+    &(2)\ \ln(1+x)=x-\frac{x^{2}}{2}+\frac{x^{3}}{3}
+        -\cdots+(-1)^{n}\frac{x^{n+1}}{n+1}+o(x^{n+1})\\[0.4em]
+    &(3)\ \sin x=x-\frac{x^{3}}{3!}+\frac{x^{5}}{5!}
+        -\cdots+(-1)^{n}\frac{x^{2n+1}}{(2n+1)!}+o(x^{2n+1})\\[0.4em]
+    &(4)\ \cos x=1-\frac{x^{2}}{2!}+\frac{x^{4}}{4!}-\frac{x^{6}}{6!}
+        +\cdots+(-1)^{n}\frac{x^{2n}}{(2n)!}+o(x^{2n})\\[0.4em]
+    &(5)\ \frac{1}{1-x}=1+x+x^{2}+\cdots+x^{n}+o(x^{n})\\[0.4em]
+    &(6)\ (1+x)^{m}=1+mx+\frac{m(m-1)}{2!}x^{2}+\cdots+\frac{m(m-1)\cdots(m-n+1)}{n!}x^{n}+o(x^{n})
+  \end{align*}
+\end{frame}
+
+%------------------------------------------------
+%	单调性、凹凸性、渐近线
+%------------------------------------------------
+
+\begin{frame}{函数作图 -- 单调性、凹凸性、渐近线}
+  \CAUli{1. 单调性的判别}\quad
+  利用区间内导数的符号判定．
+  应用：可以确定某些方程实根的个数和证明不等式．
+
+  \vspace{0.2em}
+  \CAUli{2. 凹凸性的判别}\quad
+  利用二阶导的符号判定；
+  \alert{拐点}：二阶导为零或不存在的点．
+
+  \vspace{0.2em}
+  \CAUli{3. 渐近线}
+
+  \vspace{0.05em}
+  \begin{tabular}{@{}p{6.6em}@{}l@{}}
+    垂直渐近线： &
+    $\lim\limits_{x\rightarrow x_{0}^{+}}f(x)=\infty$
+    （或 $x\rightarrow x_{0}^{-}$）；\\[0.6em]
+    斜渐近线： &
+    $\lim\limits_{x\rightarrow\infty}\dfrac{f(x)}{x}=a$，
+    \quad
+    $\lim\limits_{x\rightarrow\infty}[f(x)-ax]=b$．
+  \end{tabular}
+\end{frame}
+
+%------------------------------------------------
+%	极值: 必要条件与充分条件
+%------------------------------------------------
+
+\begin{frame}{函数的极值}
+  \CAUli{必要条件}\quad
+  $f(x)$ 在 $x_{0}$ 可导且取得极值 $\Rightarrow f'(x_{0})=0$
+  （极值点只在\alert{驻点}与\alert{导数不存在的点}中找）．
+
+  \vspace{0.25em}
+  \CAUli{第一充分条件}\quad
+  设 $f(x)$ 在 $x_{0}$ 连续、在其去心邻域内可导：
+  \begin{itemize}
+    \item $x<x_{0}$ 时 $f'(x)>0$，$x>x_{0}$ 时 $f'(x)<0$
+          $\Rightarrow$ 极大值 $f(x_{0})$；
+    \item $x<x_{0}$ 时 $f'(x)<0$，$x>x_{0}$ 时 $f'(x)>0$
+          $\Rightarrow$ 极小值 $f(x_{0})$；
+    \item $f'(x)$ 两侧不变号 $\Rightarrow$ 无极值．
+  \end{itemize}
+
+  \vspace{0.2em}
+  \CAUli{第二充分条件}\quad
+  设 $f'(x_{0})=0$，$f''(x_{0})\ne0$：
+  $f''(x_{0})>0 \Rightarrow$ 极小值；
+  $f''(x_{0})<0 \Rightarrow$ 极大值．
+\end{frame}
+
+%------------------------------------------------
+%	最值
+%------------------------------------------------
+
+\begin{frame}{函数的最大值与最小值}
+  \begin{enumerate}
+    \item 最值点应在\alert{极值点或边界点}上；
+    \item 最值是整体概念而极值是局部概念；
+    \item 实际应用题求最值的步骤：
+          建立目标函数 $\rightarrow$ 确定定义域
+          $\rightarrow$ 求驻点 $\rightarrow$ 比较取值．
+  \end{enumerate}
+
+  \vspace{0.4em}
+  \CAUli{闭区间上连续函数的最值}\quad
+  只需比较驻点、导数不存在的点与区间端点处的函数值．
+\end{frame}
+
+%------------------------------------------------
+%	第 4 章典型例题
+%------------------------------------------------
+
+\begin{frame}{典型例题}
+  \CAUli{例}\quad 求函数 $f(x)=x^{2}(x-5)^{3}$ 的极值．
+
+  \vspace{0.25em}
+  \CAUli{解}\quad
+  $f'(x)=2x(x-5)^{3}+3x^{2}(x-5)^{2}
+  =5x(x-2)(x-5)^{2}$，
+  驻点 $x_{1}=0$，$x_{2}=2$，$x_{3}=5$．
+
+  \vspace{0.2em}
+  列表看 $f'(x)$ 的符号变化：
+  $x_{1}=0$ 处由正变负，$x_{2}=2$ 处由负变正，
+  $x_{3}=5$ 两侧同号，故
+  \[
+    \text{极大值 } f(0)=0;
+    \qquad
+    \text{极小值 } f(2)=-108;
+    \qquad
+    x_{3}=5\ \text{不是极值点}.
+  \]
+
+  \vspace{0.3em}
+  \CAUzhu\ $x_{3}=5$ 是驻点但非极值点：
+  驻点不一定是极值点．
+\end{frame}
+
+%------------------------------------------------
+%	往年考题选讲
+%------------------------------------------------
+
+\setcounter{subsection}{5}
+\subsection{往年考题选讲}
+
+\begin{frame}{往年考题选讲 -- 选择题（一）}
+  \only<1>{%
+    \CAUli{例~1（2025秋·选择1）}\quad
+    下列函数在 $x=0$ 处连续但不可导的是（\hspace{2.5em}）
+
+  }%
+  \only<2->{%
+    \CAUli{例~1（2025秋·选择1）}\quad
+    下列函数在 $x=0$ 处连续但不可导的是\\
+    A.\ $f(x)=x^{2}\sin\dfrac{1}{x}\ (x\ne0)$，$f(0)=0$；
+    \quad B.\ $f(x)=x\cos x$；\\
+    C.\ $f(x)=e^{x}-1$；
+    \quad D.\ $f(x)=\begin{cases}x, & x\ge0,\\ -x, & x<0.\end{cases}$
+
+  }%
+  \only<3->{%
+    \vspace{0.1em}
+    \CAUli{解析}\quad
+    答案 \alert{D}．D 即 $|x|$，$f'(0)$ 不存在；A 是常见陷阱：
+    $\lim\limits_{x\rightarrow0}\dfrac{x^{2}\sin(1/x)-0}{x}
+    =\lim\limits_{x\rightarrow0}x\sin\dfrac{1}{x}=0$，
+    该函数在 $x=0$ 处竟可导；B、C 为初等函数，显然可导．
+
+  }%
+  \only<4>{%
+    \vspace{0.8em}
+    \CAUli{例~2（2025秋·选择2）}\quad
+    设 $f(x)$ 在 $[a,b]$ 上连续，在 $(a,b)$ 内可导，且 $f(a)=f(b)$，
+    则下列结论正确的是（\hspace{2.5em}）
+
+  }%
+  \only<5->{%
+    \vspace{0.8em}
+    \CAUli{例~2（2025秋·选择2）}\quad
+    设 $f(x)$ 在 $[a,b]$ 上连续，在 $(a,b)$ 内可导，且 $f(a)=f(b)$，
+    则下列结论正确的是\\
+    A.\ 存在 $\xi\in(a,b)$，使 $f'(\xi)=0$；
+    \quad B.\ 存在唯一 $\xi$，使 $f'(\xi)=0$；\\
+    C.\ 存在 $\xi\in(a,b)$，使 $f(\xi)=0$；
+    \quad D.\ 存在唯一 $\xi$，使
+    $f'(\xi)=\dfrac{f(b)-f(a)}{b-a}$．
+
+  }%
+  \only<6->{%
+    \vspace{0.1em}
+    \CAUli{解析}\quad
+    答案 \alert{A}．罗尔定理只保证\alert{存在性}；唯一性一般不成立，
+    如 $f(x)=\sin x$ 在 $[0,2\pi]$ 上有两个驻点；
+    C 混淆了 $f(\xi)=0$ 与 $f'(\xi)=0$．
+
+  }%
+\end{frame}
+
+\begin{frame}{往年考题选讲 -- 选择题（二）}
+  \only<1>{%
+    \CAUli{例~3（2024秋·选择5）}\quad
+    $y=e^{\sin\frac{1}{x}}$ 的微分 $dy=$（\hspace{2.5em}）
+
+  }%
+  \only<2->{%
+    \CAUli{例~3（2024秋·选择5）}\quad
+    $y=e^{\sin\frac{1}{x}}$ 的微分 $dy=$\\
+    A.\ $e^{\cos\frac{1}{x}}dx$；
+    \quad B.\ $e^{\sin\frac{1}{x}}\cos\dfrac{1}{x}\,dx$；\\
+    C.\ $-e^{\cos\frac{1}{x}}\dfrac{1}{x^{2}}dx$；
+    \quad D.\ $-e^{\sin\frac{1}{x}}\dfrac{1}{x^{2}}\cos\dfrac{1}{x}\,dx$．
+
+  }%
+  \only<3->{%
+    \vspace{0.1em}
+    \CAUli{解析}\quad
+    答案 \alert{D}．链式法则：
+    $dy=e^{\sin\frac{1}{x}}\cdot\cos\dfrac{1}{x}
+    \cdot\left(-\dfrac{1}{x^{2}}\right)dx.$
+
+  }%
+  \only<4>{%
+    \vspace{0.8em}
+    \CAUli{例~4（2024秋·选择4）}\quad
+    函数 $f(x)=x^{\frac{1}{x}}$ 在 $(0,+\infty)$ 上的最大值等于
+    （\hspace{2.5em}）
+
+  }%
+  \only<5->{%
+    \vspace{0.8em}
+    \CAUli{例~4（2024秋·选择4）}\quad
+    函数 $f(x)=x^{\frac{1}{x}}$ 在 $(0,+\infty)$ 上的最大值等于\\
+    A.\ $1$；
+    \quad B.\ $e^{\frac{1}{e}}$；
+    \quad C.\ $2\sqrt{2}$；
+    \quad D.\ 没有最大值．
+
+  }%
+  \only<6->{%
+    \vspace{0.1em}
+    \CAUli{解析}\quad
+    答案 \alert{B}．
+    $\ln f=\dfrac{\ln x}{x}$，
+    $\left(\ln f\right)'=\dfrac{1-\ln x}{x^{2}}$：
+    $0<x<e$ 时单增，$x>e$ 时单减，
+    $x=e$ 为唯一极大值点，故最大值 $f(e)=e^{\frac{1}{e}}$．
+
+  }%
+\end{frame}
+
+\begin{frame}{往年考题选讲 -- 填空题}
+  \only<1>{%
+    \CAUli{例~5（2025秋·填空1）}\quad
+    $\lim\limits_{x\rightarrow\infty}\left(1-\dfrac{2}{x}\right)^{3x}
+    =\ \underline{\hspace{6em}}$．
+
+  }%
+  \only<2->{%
+    \CAUli{例~5（2025秋·填空1）}\quad
+    $\lim\limits_{x\rightarrow\infty}\left(1-\dfrac{2}{x}\right)^{3x}
+    =\ \alert{e^{-6}}$．
+
+    \vspace{0.1em}
+    \CAUli{解析}\quad
+    令 $t=-\dfrac{x}{2}$ 化为
+    $\left(1+\dfrac{1}{t}\right)^{-6t}$，用重要极限．
+
+  }%
+  \only<3>{%
+    \vspace{0.8em}
+    \CAUli{例~6（2025秋·填空4）}\quad
+    设 $y=xe^{3x}$，则
+    $y^{(n)}=\ \underline{\hspace{8em}}$
+    （$n$ 为正整数）．
+
+  }%
+  \only<4->{%
+    \vspace{0.8em}
+    \CAUli{例~6（2025秋·填空4）}\quad
+    设 $y=xe^{3x}$，则
+    $y^{(n)}=\ \alert{3^{n-1}(3x+n)e^{3x}}$
+    （$n$ 为正整数）．
+
+    \vspace{0.1em}
+    \CAUli{解析}\quad
+    莱布尼茨公式（或归纳）：
+    $x\cdot3^{n}e^{3x}+n\cdot3^{n-1}e^{3x}
+    =3^{n-1}(3x+n)e^{3x}$．
+
+  }%
+  \only<5>{%
+    \vspace{0.8em}
+    \CAUli{例~7（2024秋·填空5）}\quad
+    $\dfrac{e^{x}}{1-x}$ 带皮亚诺余项的麦克劳林展开式
+    （展开到 $x^{3}$）：$\underline{\hspace{10em}}$
+
+  }%
+  \only<6>{%
+    \vspace{0.8em}
+    \CAUli{例~7（2024秋·填空5）}\quad
+    $\dfrac{e^{x}}{1-x}$ 带皮亚诺余项的麦克劳林展开式
+    （展开到 $x^{3}$）：
+    \[
+      \alert{1+2x+\frac{5}{2}x^{2}+\frac{8}{3}x^{3}+o(x^{3})}.
+    \]
+
+    \vspace{0.1em}
+    \CAUli{解析}\quad
+    $e^{x}=1+x+\dfrac{x^{2}}{2}+\dfrac{x^{3}}{6}+o(x^{3})$
+    与 $\dfrac{1}{1-x}=1+x+x^{2}+x^{3}+o(x^{3})$ 相乘，
+    按幂次合并即得．
+
+  }%
+\end{frame}
+
+\end{document}

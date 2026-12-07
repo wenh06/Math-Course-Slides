@@ -35,8 +35,14 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage{scalefnt}
+\usepackage{relsize}  % \smaller[n]/\larger[n]: 相对字号 (每档 1/1.2), 基准字号调整时相对关系不变
 
 \mode<presentation>{
+
+\ifCAUStyle
+% 微积分: 中国农业大学出版社《高等数学》课件模板复刻 (16:9 背景图, 见 beamerthemeCAU.sty)
+\usetheme{CAU}
+\else
 
 \ifUseLogo
 \usetheme{Berkeley}
@@ -116,6 +122,8 @@
 % \setbeamercolor{block header}{bg=themecolor!75,fg=themecolor}
 
 \fi  % if of \ifUseLogo
+
+\fi  % if of \ifCAUStyle
 
 % \usefonttheme[onlymath]{serif}
 
