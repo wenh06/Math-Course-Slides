@@ -84,6 +84,7 @@
 
 %------------------------------------------------
 
+\graymode
 \begin{frame}{集合的对等、势 | 可列集}
 
 \begin{Def}
@@ -110,6 +111,7 @@
 
 
 \end{frame}
+\normalmode
 
 %------------------------------------------------
 
@@ -242,6 +244,7 @@ $m E$ 称为 $E$ 的测度.
 \item 补集: 若 $E$ 可测, 则 $\mathscr{C}E$ 可测
 \item 有限交/并: 若 $E_1,E_2$ 可测, 则 $E_1 \cap E_2, E_1 \cup E_2$ 可测
 \item 可列交/并: 若 $\{E_n\}$ 可测, 则 $\displaystyle \bigcap_{n=1}^{\infty}E_n, \bigcup_{n=1}^{\infty}E_n$ 可测
+\item \alert{平移不变}: $E + x := \{y + x:\ y \in E\}$ 可测, 且 $m(E + x) = mE$
 % \item 单调极限: 若 $\{E_n\}$ 单调, 则 $m\left(\lim_{n \to \infty}E_n\right) = \lim_{n \to \infty}mE_n$
 \end{itemize}
 \end{block}
@@ -306,6 +309,7 @@ m \left( \bigcup_{n=1}^{\infty} E_n \right) = \lim_{n\to\infty} m E_n.
 
 %------------------------------------------------
 
+\graymode
 \begin{frame}{环, $\sigma$ 环, $\sigma$ 代数及其上的测度}
 
 \begin{itemize}
@@ -338,6 +342,7 @@ node[midway,xshift=2.4em] {\alert{$\sigma$-代数}};
 \end{adjustbox}
 
 \end{frame}
+\normalmode
 
 %------------------------------------------------
 
@@ -386,6 +391,7 @@ $[0, 1]$ 区间上的 Dirichlet 函数, Riemann 函数,\par
 \item 取绝对值
 \item $\inf, \sup, \varliminf, \varlimsup$
 \item 正部 $f_+ = \max (0, f),$ 负部 $f_- = \max (0, -f)$
+\item \alert{a.e.\ 等价不变}: 若 $f$ 可测, $g = f$ a.e., 则 $g$ 可测 (零测集的子集可测 $+$ 拼接)
 \end{itemize}
 
 \end{frame}
@@ -529,7 +535,7 @@ node distance=0.8cm and 2.3cm, % Vertical and horizontal distance
 
 \node (simpFunc) [below = of simpInt, anchor=center] {$\varphi = \sum\limits_{i=1}^n c_i \chi_{E_i}$};
 \node (nnFunc) [below = of nnInt, anchor=center] {$f \geqslant 0$};
-\node (measFunc) [below = of measInt, anchor=center] {$f = f_+ + f_-$};
+\node (measFunc) [below = of measInt, anchor=center] {$f = f_+ - f_-$};
 
 \node [below = 2.1cm of simpInt, anchor=center] {\smaller[1] $\displaystyle \sum_{i=1}^n c_i \cdot m E_i$};
 \node [below = 2.1cm of nnInt, anchor=center] {\smaller[1] $\displaystyle \sup_{0\leqslant\varphi\leqslant f} \int_E \varphi ~ \mathrm{d} m$};
@@ -695,19 +701,30 @@ every node/.style={align=center}
 }
 \end{center}
 
+\pause
+
+\begin{thm}[Lebesgue 判别准则]
+$f$ 在 $[a, b]$ 上 Riemann 可积 $\iff$ $f$ \alert{有界}且\alert{几乎处处连续}; 此时 Riemann 积分与 Lebesgue 积分相等:
+\[
+(R)\int_a^b f(x) ~ \mathrm{d} x = (L)\int_{[a,b]} f ~ \mathrm{d} m.
+\]
+\end{thm}
+
 \end{frame}
 
 %------------------------------------------------
 
+\graymode
 \begin{frame}{多重积分与累次积分 (Fubini 定理)}
 
 设 $(X, \mathscr{R}, \mu), (Y, \mathscr{S}, \nu)$ 是两个测度空间, $h(x,y) \in L_{X \times Y},$ 那么
 \[
 \int_{X \times Y} h ~ \mathrm{d} \lambda = \int_X \left( \int_Y h_x ~ \mathrm{d} \nu \right) ~ \mathrm{d} \mu = \int_Y \left( \int_X h^y ~ \mathrm{d} \mu \right) ~ \mathrm{d} \nu,
 \]
-其中 $\lambda = \mu \times \nu,$  % 未完待续
+其中 $\lambda = \mu \times \nu$ 为乘积测度.
 
 \end{frame}
+\normalmode
 
 %------------------------------------------------
 
@@ -716,7 +733,7 @@ every node/.style={align=center}
 % Lebesgue 积分与微分的关系可用如下交换图表总结:
 
 \begin{center}
-\begin{adjustbox}{width=0.85\textwidth}
+\begin{adjustbox}{width=0.78\textwidth}
 \input{tikz-figures/Lebesgue-int-and-diff}
 \end{adjustbox}
 \end{center}
@@ -731,13 +748,13 @@ L_0 & = \{ f \in L_{[a, b]} ~:~ f \sim 0\}, \\
 C([a, b]) & = [a, b] \text{ 区间上的连续函数}, \\
 BV([a, b]) & = [a, b] \text{ 区间上有界变差函数}, \\
 AC_0([a, b]) & = [a, b] \text{ 区间上绝对连续且在 $a$ 处取 $0$ 的函数}, \\
-\ker \left( {\textstyle\int}_{[a,x]}~\circ~\operatorname{pr}~\circ~\widetilde{\mathrm{d}} \right) & = [a, b] \text{ 区间上奇异函数、跳跃函数、常数函数所张成的空间}, \\
-\ker \left( {\textstyle\int}_{[a,x]}~\circ~\operatorname{pr}~\circ~\widetilde{\mathrm{d}}~\circ~\iota \right) & = [a, b] \text{ 区间上奇异函数、常数函数所张成的空间}.
+\ker \left( {\textstyle\int}_{[a,x]}~\circ~\operatorname{pr}~\circ~\widetilde{\mathrm{d}} \right) & = \text{奇异、跳跃、常数函数所张成}, \\
+\ker \left( {\textstyle\int}_{[a,x]}~\circ~\operatorname{pr}~\circ~\widetilde{\mathrm{d}}~\circ~\iota \right) & = \text{同上, 但不含跳跃函数}.
 \end{align*}
 }
 }
 
-\only<2->{
+\only<2>{
 {\smaller[1]
 箭头旁边的圈内数字对应如下定理:
 \begin{itemize}
@@ -746,6 +763,18 @@ AC_0([a, b]) & = [a, b] \text{ 区间上绝对连续且在 $a$ 处取 $0$ 的函
 \item[$\Circled{3}$ $\Circled{5}$] Lebesgue 积分与微分基本定理: $f \in AC([a, b]) \iff \exists ~ g \in L_{[a, b]},$ 使得 $f(x) = f(a) + \int_a^x g(t) ~ \mathrm{d}t,$ 且此时有 $f'(x) = g(x)$ 几乎处处成立.
 \item[$\Circled{4}$] 定义在 $[a, b]$ 上的单调 (增) 函数几乎处处可导, 且其导函数是勒贝格可积的, 满足不等式 $\int_a^b f'(x) ~ \mathrm{d} x \leqslant f(b) - f(a).$
 \end{itemize}
+}
+}
+
+\only<3>{
+{\smaller[1]
+\begin{Def}[绝对连续函数]
+$f: [a, b] \to \mathbb{R}$ 称为\alert{绝对连续}的, 若 $\forall ~ \varepsilon > 0,$ 存在 $\delta > 0,$ 使得对任意有限个\alert{两两不相交}的区间 $(x_k, y_k) \subset [a, b],$ 只要
+\[
+\sum_k (y_k - x_k) < \delta, \qquad \text{就有} \qquad \sum_k |f(y_k) - f(x_k)| < \varepsilon.
+\]
+\end{Def}
+由定义立得: 绝对连续函数必连续; Cantor 函数在 $P_0$ 上跳跃 $1,$ 不满足定义, 故是\alert{不绝对连续}的标准反例.
 }
 }
 
@@ -890,7 +919,7 @@ $1 \leqslant p \leqslant \infty, \frac{1}{p} + \frac{1}{q} = 1, f \in L^p, g \in
 \begin{thm}[Minkowski 不等式 (三角不等式)]
 $1 \leqslant p \leqslant \infty, f, g \in L^p,$ 那么
 \[
-\lVert f + g \rVert_1 \leqslant \lVert f \rVert_p + \lVert g \rVert_p
+\lVert f + g \rVert_p \leqslant \lVert f \rVert_p + \lVert g \rVert_p
 \]
 \end{thm}
 
@@ -1002,22 +1031,34 @@ $A \xrightarrow{{\color{red} \boldsymbol{\times}}} B$ 表示 $A$ 不蕴含 (不�
 %------------------------------------------------
 
 \begin{frame}[fragile]
-\frametitle{依 $L^1$ 意义傅里叶变换性质}
+\frametitle{依 $L^1$ 意义傅里叶变换性质 (一)}
 
 \begin{itemize}
-\item \textbf{线性性}: 傅里叶变换是线性的, 即
+\item \textbf{线性性与有界性}: $\mathcal{F}(af + bg) = a\mathcal{F}(f) + b\mathcal{F}(g)$, 且
 \[
-\mathcal{F}(af + bg) = a\mathcal{F}(f) + b\mathcal{F}(g), \quad \forall a,b \in \mathbb{C}, f,g \in L^1(\mathbb{R})
+\| \hat{f} \|_{\infty} \leqslant \frac{1}{2\pi} \| f \|_1 \qquad (\text{即 } \hat{f} \in L^{\infty}(\mathbb{R}))
 \]
 \item \textbf{平移性质}: 若 $f(x - x_0)$ 是 $f$ 的平移, 则
 \[
 \mathcal{F}(f(x - x_0)) = e^{-i t x_0} \hat{f}(t)
 \]
+\item \textbf{调制与缩放}: $\mathcal{F}(f(x) e^{ihx}) = \hat{f}(t - h)$; \qquad $\mathcal{F}(f(\lambda x)) = \dfrac{1}{\lambda} \hat{f}\Big( \dfrac{t}{\lambda} \Big)$ $(\lambda > 0)$, $\; -\dfrac{1}{\lambda} \hat{f}\Big( \dfrac{t}{\lambda} \Big)$ $(\lambda < 0)$
+\end{itemize}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}[fragile]
+\frametitle{依 $L^1$ 意义傅里叶变换性质 (二)}
+
+\begin{itemize}
+\item \textbf{Riemann-Lebesgue}: $\hat{f} \in C_0(\mathbb{R}) := \{ g:\ g \text{ 连续且 } g(t) \to 0 \ (t \to \pm\infty) \}$, 特别地 $\hat{f}(t) \to 0$ $(|t| \to \infty)$
 \item \textbf{非满射性}: 傅里叶变换 $\mathcal{F}$ 不是满射
-\item $\ker \mathcal{F} = \{ f \sim 0 \}$ \reflectbox{$\longsquiggly$} 反演公式: $f, \hat{f} \in L^1,$ 则
-\[
-f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t.
-\]
+\item $\ker \mathcal{F} = \{ f \sim 0 \}$ \reflectbox{$\longsquiggly$} \alert{反演公式}: $f, \hat{f} \in L^1,$ 则
+\begin{empheq}[box={\fancymath[colback=cyan!30, drop lifted shadow, sharp corners]}]{equation*}
+f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t
+\end{empheq}
 \item \textbf{可微性}: 若 $xf(x) \in L^1(\mathbb{R})$, 则 $\hat{f}$ 可微, 且
 \[
 \hat{f}'(t) = -i \mathcal{F}(x f(x))(t)
@@ -1028,6 +1069,25 @@ f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t.
 
 %------------------------------------------------
 
+\begin{frame}
+\frametitle{反演公式的证明路线: Gauss 核正则化}
+
+核心障碍: 交换积分次序要用内层积分 $\displaystyle\int_{-\infty}^{\infty} e^{it(x-u)} ~ \mathrm{d} t$, 而它\alert{发散} (振荡不收敛; $x = u$ 时趋于 $+\infty$), 一切直接交换都不合法. 证明思路: 给积分配上阻尼因子让一切重新合法, 先证正则化积分对 a.e.\ $x$ 收敛到 $f$, 再摘掉阻尼. 令
+\[
+g_p(x) := \int_{-\infty}^{\infty} e^{-t^2/p^2}\, \hat{f}(t)\, e^{itx} ~ \mathrm{d} t
+\overset{\text{Fubini}}{=} \frac{p}{2\sqrt{\pi}} \int_0^{\infty} \big( f(x+t) + f(x-t) \big) e^{-p^2 t^2/4} ~ \mathrm{d} t
+\]
+
+\begin{itemize}
+\item \textbf{右端 $\to f(x)$ a.e.}: 拆分 $\textcircled{$\ast$} - f(x) = I_1(h) + I_2(h)$ ($I_1$ 为近段 $\int_0^h$: 勒贝格点引理控制, 关于 $p$ 一致; $I_2$ 为远段 $\int_h^{\infty}$: 尾部小量);
+\item \textbf{左端摘阻尼}: $\hat{f} \in L^1$ 时 $|e^{-t^2/p^2} \hat{f}(t) e^{itx}| \leqslant |\hat{f}(t)|$, 控制收敛取 $p \to \infty$: 反演公式 $f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t$ a.e.
+\end{itemize}
+
+\end{frame}
+
+%------------------------------------------------
+
+\graymode
 \begin{frame}[fragile]
 \frametitle{依 $L^2$ 意义傅里叶变换}
 
@@ -1035,7 +1095,7 @@ f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t.
 \[
 \begin{tikzcd}[column sep=large, row sep=tiny]
 \mathcal{F}: L^2(\mathbb{R}) \arrow[r] & L^2(\mathbb{R}) \hspace{26ex} \\
-\hspace{4ex} f(x) \arrow[mapsto, r] & \displaystyle \hat{f}(t) {\color{red}=} \mathop{\operatorname{l.i.m.}}\limits_{n\to\infty} \int_{-n}^{n} f(x) e^{-itx} ~ \mathrm{d} x
+\hspace{4ex} f(x) \arrow[mapsto, r] & \displaystyle \hat{f}(t) {\color{red}=} \mathop{\operatorname{l.i.m.}}\limits_{n\to\infty} \frac{1}{2\pi} \int_{-n}^{n} f(x) e^{-itx} ~ \mathrm{d} x
 \end{tikzcd}
 \]
 \end{Def}
@@ -1051,7 +1111,7 @@ f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t.
 
 \begin{thm}[Parseval/Plancherel 定理]
 \[
-\int_{-\infty}^{\infty} |f(x)|^2 ~ \mathrm{d} x = \lVert f \rVert_2^2 = \lVert \hat{f} \rVert_2^2 = \int_{-\infty}^{\infty} |\hat{f}(t)|^2 ~ \mathrm{d} t
+\int_{-\infty}^{\infty} |f(x)|^2 ~ \mathrm{d} x = \lVert f \rVert_2^2 = 2\pi\, \lVert \hat{f} \rVert_2^2 = 2\pi \int_{-\infty}^{\infty} |\hat{f}(t)|^2 ~ \mathrm{d} t
 \]
 \end{thm}
 
@@ -1065,6 +1125,7 @@ f(x) = \frac{\mathrm{d}}{\mathrm{d}x} \left( \int_{-\infty}^{\infty} \hat{f}(t) 
 \end{thm}
 
 \end{frame}
+\normalmode
 
 %------------------------------------------------
 
