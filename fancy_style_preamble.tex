@@ -273,7 +273,10 @@
 %     \normalmode
 % ============================================================
 \colorlet{saved-themecolor}{themecolor}
+\newif\ifGrayActive
+\GrayActivefalse
 \newcommand{\graymode}{%
+  \GrayActivetrue
   \colorlet{themecolor}{darkgray}%
   \setbeamercolor{structure}{fg=darkgray!80}%
   \ifHighContrast
@@ -284,7 +287,11 @@
     \setbeamercolor{block body}{bg=lightgray!20,fg=darkgray}%
   \fi
   \setbeamercolor{alerted text}{fg=darkgray!80}%
-  \setbeamercolor{frametitle}{fg=white,bg=darkgray!70}%
+  \ifCAUStyle
+    \setbeamercolor{frametitle}{fg=darkgray!90}%  CAU: 标题无底条, 需深色字
+  \else
+    \setbeamercolor{frametitle}{fg=white,bg=darkgray!70}%
+  \fi
   \setbeamercolor{block title}{fg=white,bg=darkgray!70}%
   \setbeamercolor{author}{fg=darkgray}%
   \setbeamercolor{institute}{fg=darkgray}%
@@ -292,6 +299,7 @@
   \setbeamercolor{section in head/foot}{fg=white}%
 }
 \newcommand{\normalmode}{%
+  \GrayActivefalse
   \colorlet{themecolor}{saved-themecolor}%
   \setbeamercolor{structure}{fg=saved-themecolor}%
   \ifHighContrast
@@ -302,7 +310,11 @@
     \setbeamercolor{block body}{bg=saved-themecolor!25,fg=saved-themecolor}%
   \fi
   \setbeamercolor{alerted text}{fg=red}%
-  \setbeamercolor{frametitle}{fg=white,bg=saved-themecolor}%
+  \ifCAUStyle
+    \setbeamercolor{frametitle}{fg=CAUInk}%
+  \else
+    \setbeamercolor{frametitle}{fg=white,bg=saved-themecolor}%
+  \fi
   \setbeamercolor{block title}{fg=white,bg=saved-themecolor}%
   \setbeamercolor{author}{fg=saved-themecolor}%
   \setbeamercolor{institute}{fg=saved-themecolor}%

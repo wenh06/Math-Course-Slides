@@ -16,6 +16,47 @@ BUILD_DIR = PROJECT_DIR / "build"
 BUILD_DIR.mkdir(parents=True, exist_ok=True)
 MAIN_TEX_FILE = PROJECT_DIR / "main.tex"
 
+# Courses compiled with the CAU replica theme (beamerthemeCAU, 16:9 background).
+# compile.py injects \CAUStyletrue for targets under these course folders and
+# \CAUStylefalse for everything else. Extend this set if another course adopts
+# the CAU theme.
+_CAU_COURSES = {"微积分"}
+
+_CAU_STYLE_LINE = re.compile(r"^\\CAUStyle(?:true|false)\s*$", re.MULTILINE)
+_CAU_STYLE_MARKER = re.compile(r"^\s*%\s*CAUStyle\s*:\s*(true|false)\s*$", re.MULTILINE | re.IGNORECASE)
+
+
+def resolve_cau_style(tex_file: Path, rel_path, mode: str = "auto") -> bool:
+    """Decide whether the wrapper for *tex_file* should use \\CAUStyletrue.
+
+    Priority: explicit ``--cau-style`` flag (mode != auto) > a ``% CAUStyle:
+    true/false`` marker line in the deck file itself > course-folder inference
+    (``_CAU_COURSES``) > False.
+    """
+    if mode == "true":
+        print("[INFO] Theme (CAUStyle): true (--cau-style flag)")
+        return True
+    if mode == "false":
+        print("[INFO] Theme (CAUStyle): false (--cau-style flag)")
+        return False
+
+    try:
+        deck_text = tex_file.read_text(encoding="utf-8")
+        marker = _CAU_STYLE_MARKER.search(deck_text)
+    except OSError:
+        marker = None
+    if marker:
+        value = marker.group(1).lower()
+        print(f"[INFO] Theme (CAUStyle): {value} (marker in {tex_file.name})")
+        return value == "true"
+
+    course = rel_path.parts[0] if len(rel_path.parts) > 1 else ""
+    if course in _CAU_COURSES:
+        print(f"[INFO] Theme (CAUStyle): true (course '{course}' in _CAU_COURSES)")
+        return True
+    print(f"[INFO] Theme (CAUStyle): false (course '{course or '（无课程目录）'}' not in _CAU_COURSES)")
+    return False
+
 
 def _get_main_tex_preamble():
     text = _remove_comments(MAIN_TEX_FILE.read_text(encoding="utf-8"))
@@ -211,6 +252,13 @@ def compile_section(tex_file: Path, args) -> int:
     rel_input = tex_file.relative_to(PROJECT_DIR).as_posix()
     combined = MAIN_TEX_PREAMBLE + "\n" + f"\\input{{{rel_input}}}" + "\n"
 
+    # Inject the CAU theme switch according to the target deck (see resolve_cau_style)
+    cau_style = resolve_cau_style(tex_file, rel_path, getattr(args, "cau_style", "auto"))
+    toggle_line = "\\CAUStyletrue" if cau_style else "\\CAUStylefalse"
+    combined, n_replaced = _CAU_STYLE_LINE.subn(lambda _m: toggle_line, combined)
+    if n_replaced == 0:
+        print("[WARN] No \\CAUStyletrue/false line found in main.tex; theme switch not injected.")
+
     job_name = f"_target_{tex_file.stem}"
     temp_tex = PROJECT_DIR / f"{job_name}.tex"
     temp_tex.write_text(combined, encoding="utf-8")
@@ -364,6 +412,17 @@ if __name__ == "__main__":
     parser.add_argument("--handout", action="store_true", help="Compile as handout (defaults to True if no file specified).")
 
     parser.add_argument("--gc", action="store_true", help="Garbage collect (clean) build files after compilation.")
+
+    parser.add_argument(
+        "--cau-style",
+        choices=["auto", "true", "false"],
+        default="auto",
+        help=(
+            "Force \\CAUStyletrue/false in the generated wrapper (only with --target). "
+            "Default 'auto': a '%% CAUStyle: true/false' marker line in the deck file wins, "
+            "otherwise inferred from the course folder (微积分 → true, others → false)."
+        ),
+    )
 
     parser.add_argument(
         "--target",
