@@ -42,7 +42,7 @@
 
 \pause
 
-\textbf{本节内容} (名为``注记'', 实为框架升级):
+\textbf{本节内容} (名为``评注'', 实为框架升级):
 \begin{enumerate}
 \item \alert{扩充实数} $\mathbb{R} \cup \{\pm\infty\}$: 让测度可以取值 $+\infty$;
 \item $\mathbb{R}^n$ 上的\alert{勒贝格外测度} (矩体 L-覆盖) 与 \alert{Carath\'{e}odory 条件}定义的可测性;
@@ -273,7 +273,7 @@ m^* A = m^* (A \cap E) + m^* (A \cap \mathscr{C}E)
 \pause
 
 \begin{remark}
-这是新定义的第二个好处: \alert{补集可测是免费的} (§2.3 中需要专门的对偶公式引理).
+这是新定义的第二个好处: \alert{补集可测是直接可得的} (§2.3 中需要专门的对偶公式引理).
 \end{remark}
 
 \end{frame}
@@ -295,15 +295,15 @@ m^* A = m^* (A \cap E) + m^* (A \cap \mathscr{C}E)
 $E_1$ 可测, 用于试验集 $A$: $m^* A = m^* (A \cap E_1) + m^* (A \cap \mathscr{C}E_1)$;
 $E_2$ 可测, 分别用于试验集 $A \cap E_1$ 与 $A \cap \mathscr{C}E_1$:
 \[
-m^* (A \cap E_1) = \text{\textcircled{3}} + \text{\textcircled{4}}, \qquad
-m^* (A \cap \mathscr{C}E_1) = \text{\textcircled{1}} + \text{\textcircled{2}} .
+m^* (A \cap E_1) = m^* \text{\textcircled{3}} + m^* \text{\textcircled{4}}, \qquad
+m^* (A \cap \mathscr{C}E_1) = m^* \text{\textcircled{1}} + m^* \text{\textcircled{2}} .
 \]
 
 \pause
 
 于是
 \[
-m^* A = \text{\textcircled{1}} + \text{\textcircled{2}} + \text{\textcircled{3}} + \text{\textcircled{4}}
+m^* A = m^* \text{\textcircled{1}} + m^* \text{\textcircled{2}} + m^* \text{\textcircled{3}} + m^* \text{\textcircled{4}}
 \geqslant m^*\big(A \cap \mathscr{C}(E_1 \cup E_2)\big) + m^*\big(A \cap (E_1 \cup E_2)\big),
 \]
 其中 \textcircled{1} $= A \cap \mathscr{C}(E_1 \cup E_2)$, \textcircled{2}$\cup$\textcircled{3}$\cup$\textcircled{4} $= A \cap (E_1 \cup E_2)$, 不等号用半可加性. 结合``$\leqslant$''方向 (也由半可加性) 得等号, 即 $E_1 \cup E_2 \in \mathscr{M}$.
