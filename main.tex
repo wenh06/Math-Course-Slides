@@ -36,9 +36,11 @@
 \ShowCompiledInfotrue
 
 % 微积分课程使用 CAU 复刻主题 (beamerthemeCAU, 16:9 背景图):
-% 编译 微积分/ 下的小节前置 true; 编译其他课程时改回 false
+% 用 compile.py --target 编译时主题自动按课程切换 (微积分 → true, 其他 → false,
+% 见 compile.py 顶部 _CAU_COURSES; deck 文件内亦可写 "% CAUStyle: true/false" 强制指定);
+% 直接编译 main.tex 时使用下面这行的默认值
 \newif\ifCAUStyle
-\CAUStyletrue
+\CAUStylefalse
 
 
 \ifHandout
@@ -264,7 +266,7 @@
 % \input{实变函数/第4章-勒贝格积分/第7节-勒贝格-斯蒂尔切斯积分} % 废弃 ⛔  (选学内容, 未讲授)
 % \input{实变函数/第5章-函数空间Lp/第1节-Lp空间-完备性}  % 待检查 ❓
 % \input{实变函数/第5章-函数空间Lp/第2节-Lp空间的可分性}  % 待检查 ❓
-% \input{实变函数/第5章-函数空间Lp/第3节-傅里叶变换概要}  % 未完成 ❌
+% \input{实变函数/第5章-函数空间Lp/第3节-傅里叶变换概要}  % 待检查 ❓
 
 %------------------------ 学期末总复习 -------------------------
 

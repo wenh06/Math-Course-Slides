@@ -1,3 +1,4 @@
+\everymath{\displaystyle}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %           main body
@@ -8,12 +9,10 @@
 %-----------------------------------
 
 \title[第五章\\
-函数空间Lp]{\texorpdfstring{\LARGE \bfseries 第五章\quad 函数空间 $L^p$}{第五章 函数空间Lp}} % The short title appears at the bottom of every slide, the full title is only on the title page
+函数空间Lp]{\texorpdfstring{\LARGE \bfseries 第五章\quad 函数空间 $L^p$}{第五章 函数空间Lp}}
 \author[\S 5.3\\
-傅里叶变换] % Your institution as it will appear on the bottom of every slide, maybe shorthand to save space
+傅里叶变换]
 {\Large \bfseries \S 5.3 傅里叶变换概要}
-% \author{Singular Value Decomposition} % Your name
-% \date{\today} % Date can be changed to a custom date
 \date{}
 
 %------------------------------------------------
@@ -24,37 +23,724 @@
 
 \begin{frame}
 
-\titlepage % Print the title page as the first slide
+\titlepage
 
 \end{frame}
 
 %------------------------------------------------
 
-% \begin{frame}
-% \frametitle{内容提要} % Table of contents slide, comment this block out to remove it
-% \tableofcontents % Throughout your presentation, if you choose to use \section{} and \subsection{} commands, these will automatically be printed on this slide as an overview of your presentation
-% \end{frame}
-
-%-----------------------------------
-%	PRESENTATION SLIDES
-%-----------------------------------
+\section[回顾]{从傅里叶级数到傅里叶积分}
 
 %------------------------------------------------
 
-\begin{frame}{xxx}
+\begin{frame}{回顾: 傅里叶级数}
 
+数学分析中, 对以 $2\pi$ 为周期的函数引入了\alert{傅里叶级数}; 第四章展示勒贝格积分优越性时, 用到过它的逐项积分定理. 本节把这套理论推广到\alert{非周期}的可积函数.
 
+\pause
+
+回顾: 设 $f \in L(-\pi, \pi)$, 称
+\[
+f(x) \sim \frac{a_0}{2} + \sum_{k=1}^{\infty} \big( a_k \cos kx + b_k \sin kx \big)
+= \sum_{k=-\infty}^{\infty} c_k\, e^{ikx}
+\]
+为 $f$ 的傅里叶级数, 其中
+\[
+a_k = \frac{1}{\pi} \int_{-\pi}^{\pi} f(x) \cos kx ~ \mathrm{d} x, \qquad
+b_k = \frac{1}{\pi} \int_{-\pi}^{\pi} f(x) \sin kx ~ \mathrm{d} x, \qquad
+c_k = \begin{cases} \frac{a_0}{2}, & k = 0, \\[1mm] \frac{a_k - i b_k}{2}, & k > 0, \\[1mm] \frac{a_k + i b_k}{2}, & k < 0. \end{cases}
+\]
+
+\pause
+
+\begin{remark}[本节引用的两条已知结论]
+\begin{itemize}
+\item \textbf{平均收敛} ($L^2$ 意义): 记部分和为 $S_n$, 则 $\int_{[-\pi,\pi]} |f - S_n|^2 ~ \mathrm{d} m \to 0$;
+\item \textbf{逐点收敛} (Dirichlet 条件下): $S(x) = \frac{f(x{+}0) + f(x{-}0)}{2}$.
+\end{itemize}
+\end{remark}
 
 \end{frame}
 
 %------------------------------------------------
 
-\section{xxx}
+\begin{frame}{周期趋于无穷: 从级数到积分}
+
+设 $f$ 以 $T = 2\ell$ 为周期 ($\omega_k = k\pi/\ell$):
+\[
+f(x) = \sum_{k=-\infty}^{\infty} c_k e^{i\omega_k x}, \qquad
+c_k = \frac{1}{2\ell} \int_{-\ell}^{\ell} f(x) e^{-i\omega_k x} ~ \mathrm{d} x .
+\]
+
+\pause
+
+把级数改写成「频率 Riemann 和」的形状 (格距 $\omega_{k+1} - \omega_k = \pi/\ell$):
+\[
+f(x) = \sum_{k=-\infty}^{\infty} \Big( c_k \cdot \frac{\ell}{\pi} \Big) e^{i\omega_k x} \cdot \frac{\pi}{\ell},
+\qquad
+c_k \cdot \frac{\ell}{\pi} = \frac{1}{2\pi} \int_{-\ell}^{\ell} f(x) e^{-i\omega_k x} ~ \mathrm{d} x .
+\]
+
+\pause
+
+令 $T \to \infty$ (一般非周期函数): 格距 $\pi/\ell \to 0$, 取样值 $c_k \ell / \pi \to c(t) := \dfrac{1}{2\pi} \displaystyle\int_{-\infty}^{\infty} f(x) e^{-itx} ~ \mathrm{d} x$, 和式过渡为积分:
+\[
+f(x) \approx \int_{-\infty}^{\infty} c(t)\, e^{itx} ~ \mathrm{d} t .
+\]
+
+\begin{attnblock}
+离散取样 (级数) 过渡为连续叠加 (积分): 非周期函数的频率成分\alert{连续地}分布在整个频率轴上.
+\end{attnblock}
+
+\end{frame}
 
 %------------------------------------------------
 
-\begin{frame}{xxx}
+\section[定义]{依 $L^1$ 意义的傅里叶变换}
 
+%------------------------------------------------
+
+\begin{frame}{定义: 依 $L^1$ 意义的傅里叶变换}
+
+\begin{Def}[依 $L^1$ 意义的傅里叶变换]
+设 $f \in L^1(\mathbb{R})$, 称
+\[
+\hat{f}(t) := \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x)\, e^{-itx} ~ \mathrm{d} x \qquad (t \in \mathbb{R})
+\]
+为 $f$ \alert{依 $L^1$ 意义的傅里叶变换} (对应傅里叶系数); 相应地称
+\[
+f(x) \sim \int_{-\infty}^{\infty} \hat{f}(t)\, e^{itx} ~ \mathrm{d} t
+\]
+为 $f$ 的\alert{傅里叶积分} (对应傅里叶级数).
+\end{Def}
+
+\pause
+
+\begin{remark}
+\begin{itemize}
+\item 归一化约定因书而异 (对称约定在两处各放 $1/\sqrt{2\pi}$); 本节取 $(1/2\pi,\ 1)$, 反演公式因此不带常数因子;
+\item 下文以帽子记号 $\hat{f}$ 简记傅里叶变换.
+\end{itemize}
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{例: 矩形脉冲}
+
+\begin{eg}[矩形脉冲]
+$f = \chi_{[-a,a]}$ $(a > 0)$:
+\[
+\hat{f}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} \chi_{[-a,a]}(x)\, e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-a}^{a} e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \cdot \frac{e^{-itx}}{-it} \bigg|_{-a}^{a}
+= \frac{1}{2\pi} \cdot \frac{e^{iat} - e^{-iat}}{it}
+= \frac{\sin(at)}{\pi t} .
+\]
+\end{eg}
+
+\pause
+
+\begin{remark}
+在 $t = 0$ 处按连续性补定义 $\hat{f}(0) = a/\pi$. 注意 $\hat{f}(t)$ 衰减速度仅 $\sim 1/t$: \alert{$\hat{f} \notin L^1(\mathbb{R})$}; 反演公式的条件 $f, \hat{f} \in L^1$ 中, 后者并不自动成立.
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{例: Gauss 函数}
+
+\begin{eg}[Gauss 函数]
+$f(x) = e^{-x^2/2}$:
+\[
+\hat{f}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} e^{-x^2/2}\, e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} e^{-(x+it)^2/2} \cdot e^{-t^2/2} ~ \mathrm{d} x .
+\]
+\end{eg}
+
+\pause
+
+由 Gauss 积分的\alert{复平移不变性}: $\displaystyle\int_{-\infty}^{\infty} e^{-(x+it)^2/2} ~ \mathrm{d} x = \int_{-\infty}^{\infty} e^{-x^2/2} ~ \mathrm{d} x = \sqrt{2\pi}$, 于是
+\[
+\hat{f}(t) = \frac{e^{-t^2/2}}{\sqrt{2\pi}} .
+\]
+
+\end{frame}
+
+%------------------------------------------------
+
+\section[性质]{傅里叶变换的性质}
+
+%------------------------------------------------
+
+\begin{frame}{性质定理}
+
+\begin{thm}[可积函数傅里叶变换的性质]
+设 $f, g \in L^1(\mathbb{R})$, $a, b, h, \lambda \in \mathbb{R}$, 那么
+\begin{enumerate}
+\item $f \mapsto \hat{f}$ 是 $L^1 \to L^{\infty}$ 的线性变换, 即
+\alert{(a)} $\| \hat{f} \|_{\infty} \leqslant \frac{1}{2\pi} \| f \|_1$ (从而 $\hat{f} \in L^{\infty}$); \quad
+\alert{(b)} $\widehat{a f + b g} = a \hat{f} + b \hat{g}$;
+\item 记 $f_h(x) = f(x - h)$ (平移), 则 $\hat{f}_h(t) = e^{-iht}\, \hat{f}(t)$;
+\item 记 $\psi(x) = f(x) e^{ihx}$ (调制), 则 $\hat{\psi}(t) = \hat{f}(t - h)$;
+\item 记 $\psi(x) = f(\lambda x)$ (缩放), 则当 $\lambda > 0$ 时 $\hat{\psi}(t) = \frac{1}{\lambda} \hat{f}\big( \frac{t}{\lambda} \big)$; 当 $\lambda < 0$ 时 $\hat{\psi}(t) = -\frac{1}{\lambda} \hat{f}\big( \frac{t}{\lambda} \big)$.
+\end{enumerate}
+\end{thm}
+
+\pause
+
+\begin{remark}
+(2) 与 (3) 互为对偶: \alert{时域平移}对应\alert{频域调制}, \alert{时域调制}对应\alert{频域平移}.
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{性质的证明 (一): 有界性、线性与平移}
+
+\startproof[bg=yellow, fg=red](证明)
+\textbf{(1) (a)}: $\forall\, t \in \mathbb{R}$,
+\[
+|\hat{f}(t)| = \Big| \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x) e^{-itx} ~ \mathrm{d} x \Big|
+\leqslant \frac{1}{2\pi} \int_{-\infty}^{\infty} |f(x)| ~ \mathrm{d} x = \frac{1}{2\pi} \| f \|_1 ,
+\]
+故 $\| \hat{f} \|_{\infty} \leqslant \frac{1}{2\pi} \| f \|_1$, 即 $\hat{f} \in L^{\infty}$. 注意: 我们实际证明了对\alert{每个} $t$ 的逐点估计, 这强于 $\hat{f}$ 本性有界.
+
+\pause
+
+\textbf{(1) (b)}: 由积分的线性性,
+\[
+\widehat{(af + bg)}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} \big( a f(x) + b g(x) \big) e^{-itx} ~ \mathrm{d} x = a\, \hat{f}(t) + b\, \hat{g}(t) .
+\]
+
+\pause
+
+\textbf{(2) 平移}: 代换 $u = x - h$:
+\[
+\hat{f}_h(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x - h)\, e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} f(u)\, e^{-it(u + h)} ~ \mathrm{d} u = e^{-iht}\, \hat{f}(t) .
+\]
+
+(3) (4) 见下帧.
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{性质的证明 (二): 调制与缩放}
+
+\startproof[bg=yellow, fg=red](证明 (续))
+\textbf{(3) 调制}:
+\[
+\hat{\psi}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} \psi(x) e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x) e^{ihx} e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x) e^{-i(t - h)x} ~ \mathrm{d} x = \hat{f}(t - h) .
+\]
+
+\pause
+
+\textbf{(4) 缩放}, 先设 $\lambda > 0$, 代换 $y = \lambda x$ ($\mathrm{d}y = \lambda\, \mathrm{d}x$):
+\[
+\hat{\psi}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} f(\lambda x)\, e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} f(y)\, e^{-i\frac{t}{\lambda} y}\, \frac{\mathrm{d}y}{\lambda}
+= \frac{1}{\lambda} \hat{f}\Big( \frac{t}{\lambda} \Big) .
+\]
+
+\pause
+
+再设 $\lambda < 0$: 同样的代换下积分区间反向, 换回自然顺序时多出负号,
+\[
+\hat{\psi}(t) = \frac{1}{2\pi} \int_{+\infty}^{-\infty} f(y)\, e^{-i\frac{t}{\lambda} y}\, \frac{\mathrm{d}y}{\lambda}
+= -\frac{1}{\lambda} \cdot \frac{1}{2\pi} \int_{-\infty}^{\infty} f(y)\, e^{-i\frac{t}{\lambda} y} ~ \mathrm{d} y
+= -\frac{1}{\lambda} \hat{f}\Big( \frac{t}{\lambda} \Big) .
+\]
+(两种情形统一为 $\hat{\psi}(t) = \frac{1}{|\lambda|} \hat{f}\big( \frac{t}{|\lambda|} \operatorname{sgn} \lambda \big)$, 无需 $f$ 实值.)
+\qed
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{$\hat{f}$ 有界且连续}
+
+\begin{thm}[$\hat{f}$ 是有界连续函数]
+设 $f \in L^1(\mathbb{R})$, 则 $\hat{f}$ 是 $\mathbb{R}$ 上的\alert{有界连续}函数.
+\end{thm}
+
+\startproof[bg=yellow, fg=red](证明)
+有界性即性质 (1) (a). 下证连续: 任取点列 $t_n \to t$, $t_n \neq t$, 则
+\[
+\hat{f}(t_n) - \hat{f}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x) \big( e^{-it_n x} - e^{-itx} \big) ~ \mathrm{d} x .
+\]
+记被积函数为 $F_n(x)$: $|F_n(x)| \leqslant 2 |f(x)| \in L^1(\mathbb{R})$, 且逐点 $F_n(x) \to 0$. 由\alert{控制收敛定理},
+\[
+\lim_{n \to \infty} \big( \hat{f}(t_n) - \hat{f}(t) \big)
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x) \cdot \lim_{n \to \infty} \big( e^{-it_n x} - e^{-itx} \big) ~ \mathrm{d} x = 0 ,
+\]
+即 $\hat{f}(t) = \lim_{n} \hat{f}(t_n)$, 连续性得证. \qed
+
+\pause
+
+\begin{remark}
+变换的像落在很小的函数类中: $\operatorname{Im}(\hat{\cdot}\,) \subset L^{\infty}(\mathbb{R}) \cap \{$有界连续函数$\}$; 下一页将把它进一步缩小到 $\mathcal{C}_0(\mathbb{R})$.
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Riemann-Lebesgue 定理}
+
+\begin{thm}[Riemann-Lebesgue 定理]
+设 $f \in L^1(\mathbb{R})$, 则 $\lim_{t \to \pm\infty} \hat{f}(t) = 0$.
+\end{thm}
+
+\startproof[bg=yellow, fg=red](证明)
+$f(x) e^{-itx} \in L^1$, 由积分的绝对连续性, $\forall\, \varepsilon > 0$, $\exists\, N > 0$, s.t.
+\[
+\Big| \int_{\mathbb{R} \setminus [-N, N]} f(x) e^{-itx} ~ \mathrm{d} x \Big| < \varepsilon . \qquad \textcircled{1}
+\]
+
+\pause
+
+由第四章习题 24 的类似结论: $\int_{-N}^{N} f(x) e^{-itx} ~ \mathrm{d} x \to 0$ $(|t| \to \infty)$, 即 $\exists\, M > 0$, 当 $|t| > M$ 时
+\[
+\Big| \int_{-N}^{N} f(x) e^{-itx} ~ \mathrm{d} x \Big| < \varepsilon . \qquad \textcircled{2}
+\]
+
+\pause
+
+于是 $|t| > M$ 时 $|\hat{f}(t)| \leqslant \textcircled{1} + \textcircled{2} < 2 \varepsilon$, 即 $\lim_{t \to \pm\infty} \hat{f}(t) = 0$. \qed
+
+\pause
+
+\begin{remark}
+结合上一帧: $\operatorname{Im}(\hat{\cdot}\,) \subset \mathcal{C}_0(\mathbb{R}) := \{ g:\ g$ 连续且 $\lim_{t \to \pm\infty} g(t) = 0 \} \subsetneq \{$有界连续函数$\} \subsetneq L^{\infty}(\mathbb{R})$.
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\section[反演公式]{反演公式}
+
+%------------------------------------------------
+
+\begin{frame}{反演公式}
+
+现在有两个对象: 变换 $f \mapsto \hat{f}$ ($L^1 \to L^{\infty}$) 与傅里叶积分 $\int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t$. 后者与 $f(x)$ 的关系如何? 答案就是\alert{反演公式}:
+
+\pause
+
+\begin{thm}[反演公式]
+设 $f, \hat{f} \in L^1(\mathbb{R})$, 则对 a.e.\ $x \in \mathbb{R}$ 有
+\begin{empheq}[box={\fancymath[colback=cyan!30, drop lifted shadow, sharp corners]}]{equation*}
+f(x) = \int_{-\infty}^{\infty} \hat{f}(t)\, e^{itx} ~ \mathrm{d} t
+\end{empheq}
+\end{thm}
+
+\pause
+
+\begin{remark}[证明思路]
+\begin{itemize}
+\item 难点: 一般\alert{不能}把 $p \to \infty$ 的极限移入积分号下 (见逼近定理证明中的注意块), 需要先正则化再取极限;
+\item 路线: 引理 (Gauss 核 + 勒贝格点) $\Longrightarrow$ 逼近定理 (正则化积分收敛到 $f$) $\Longrightarrow$ 反演公式 ($\hat{f} \in L^1$ 时用控制收敛收尾).
+\end{itemize}
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{引理: Gauss 核与勒贝格点}
+
+\begin{lem}[Gauss 核与勒贝格点]
+设 $f \in L^1(\mathbb{R})$, 则对每个 $p > 0$ 与 a.e.\ $x \in \mathbb{R}$,
+\[
+\lim_{h \to 0^+} \int_0^h \big( f(x+t) - f(x) \big) \cdot p e^{-p^2 t^2} ~ \mathrm{d} t = 0 ,
+\]
+且收敛关于 $p > 0$ 一致.
+\end{lem}
+
+\pause
+
+\begin{remark}[工具: 勒贝格点]
+称 $x$ 为 $f$ 的\alert{勒贝格点}, 若 $\lim_{h \to 0^+} \frac{1}{h} \int_0^h |f(x+t) - f(x)| ~ \mathrm{d} t = 0$; 微分定理保证 a.e.\ $x \in \mathbb{R}$ 都是勒贝格点 (本节直接引用, 不再证明).
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{引理的证明: Lebesgue 积分的分部积分}
+
+\startproof[bg=yellow, fg=red](证明)
+令 $F(u) := \int_0^u \big( f(x+t) - f(x) \big) ~ \mathrm{d} t$. 用 \alert{Lebesgue 积分的分部积分公式} (由 Fubini 定理可证):
+\[
+\int_{[a,b]} G(s)\, \varphi(s) ~ \mathrm{d} m = \Phi(b) G(b) - \int_{[a,b]} g(s)\, \Phi(s) ~ \mathrm{d} m ,
+\qquad
+\Phi(s) = \int_{[a,s]} \varphi ~ \mathrm{d} m, \quad G(s) = \int_{[a,s]} g ~ \mathrm{d} m .
+\]
+
+\pause
+
+(一个证明思路: 取乘积测度 $\lambda = m \times m$ 与三角域 $E = \{(s, y) \in [a,b]^2:\ y \leqslant s\}$ 上的可测函数 $g(s) \varphi(y) \chi_E(s, y)$, 按 Fubini 定理以两种顺序积分. )
+
+\pause
+
+在引理中取 $\varphi(t) = f(x+t) - f(x)$, $G(t) = p e^{-p^2 t^2}$, $g(t) = -2 p^2 t e^{-p^2 t^2}$, 得
+\[
+\int_0^h \big( f(x+t) - f(x) \big) p e^{-p^2 t^2} ~ \mathrm{d} t
+= F(h) G(h) - \int_0^h F(t) \big( -2 p^2 t e^{-p^2 t^2} \big) ~ \mathrm{d} t .
+\]
+右端记作 \textcircled{1} $+$ \textcircled{2}, 分别估计 (下帧).
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{引理的证明 (续): 两项估计}
+
+设 $x$ 是勒贝格点. 由 $|F(u)| \leqslant \int_0^u |f(x+t) - f(x)| ~ \mathrm{d} t$ 及 $0 \leqslant u \leqslant h$:
+\[
+\sup_{0 \leqslant u \leqslant h} |F(u)| \leqslant \int_0^h |f(x+t) - f(x)| ~ \mathrm{d} t = o(h) \qquad (h \to 0^+) .
+\]
+
+\pause
+
+\textbf{\textcircled{1}}: $G(h) = p e^{-p^2 h^2} \leqslant \dfrac{C}{h}$ (常数 $C = \frac{1}{\sqrt{2e}}$ 与 $p$ 无关), 故
+\[
+| \, \textcircled{1} \, | = |F(h)| \cdot p e^{-p^2 h^2} \leqslant \frac{C |F(h)|}{h} \longrightarrow 0 \qquad (h \to 0^+) .
+\]
+
+\pause
+
+\textbf{\textcircled{2}}:
+\[
+| \, \textcircled{2} \, | \leqslant \Big( \sup_{0 \leqslant t \leqslant h} |F(t)| \Big) \cdot \int_0^h 2 p^2 t e^{-p^2 t^2} ~ \mathrm{d} t
+\leqslant \sup_{0 \leqslant u \leqslant h} |F(u)| \longrightarrow 0 .
+\]
+两项都关于 $p > 0$ 一致趋于零, 引理得证. \qed
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{逼近定理: Gauss 正则化}
+
+\begin{thm}[Gauss 核逼近]
+设 $f \in L^1(\mathbb{R})$, 则对 a.e.\ $x \in \mathbb{R}$,
+\[
+\lim_{p \to \infty} \int_{-\infty}^{\infty} e^{-t^2/p^2}\, \hat{f}(t)\, e^{itx} ~ \mathrm{d} t = f(x) .
+\qquad \textcircled{$\ast$}
+\]
+(被积函数 $\in L^1(\mathbb{R})$: $|e^{-t^2/p^2} \hat{f}(t) e^{itx}| \leqslant \| \hat{f} \|_{\infty} e^{-t^2/p^2}$.)
+\end{thm}
+
+\pause
+
+\begin{remark}[与反演公式的关系]
+若进一步 $\hat{f} \in L^1(\mathbb{R})$, 则 $|e^{-t^2/p^2} \hat{f}(t) e^{itx}| \leqslant |\hat{f}(t)| \in L^1$, 由控制收敛定理可在积分号下取极限, \textcircled{$\ast$} 化为 $f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{itx} ~ \mathrm{d} t$: 反演公式即得.
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{逼近定理的证明 (一): Fubini 与 Gauss 积分}
+
+\startproof[bg=yellow, fg=red](证明)
+代入 $\hat{f}$ 的定义, 记 $P(u, t) = f(u)\, e^{it(x - u)}\, e^{-t^2/p^2}$: $|P(u, t)| \leqslant |f(u)|$ 且 $\iint |P| = p \sqrt{\pi}\, \| f \|_1 < \infty$, 由 \alert{Fubini 定理}交换次序:
+\[
+\textcircled{$\ast$} = \frac{1}{2\pi} \int_{-\infty}^{\infty} f(u) \Big( \int_{-\infty}^{\infty} e^{-t^2/p^2}\, e^{it(x-u)} ~ \mathrm{d} t \Big) ~ \mathrm{d} u .
+\]
+
+\pause
+
+内部为 Gauss 积分: $\int_{-\infty}^{\infty} e^{-t^2/p^2}\, e^{i(u-x)t} ~ \mathrm{d} t = p \sqrt{\pi}\, e^{-p^2 (u-x)^2/4}$, 故
+\[
+\textcircled{$\ast$} = \frac{p}{2\sqrt{\pi}} \int_{-\infty}^{\infty} f(u)\, e^{-p^2 (u-x)^2/4} ~ \mathrm{d} u
+= \frac{p}{2\sqrt{\pi}} \int_0^{\infty} \big( f(x+t) + f(x-t) \big) e^{-p^2 t^2/4} ~ \mathrm{d} t .
+\]
+
+\pause
+
+\begin{attnblock}
+注意: 这里\alert{不能}用控制收敛定理把 $p \to \infty$ 移入积分: 点态极限 $p \cdot f(x \pm t)\, e^{-p^2 t^2/4}$ 在 $t = 0$ 处呈 $\delta$ 型尖峰 (形式上即 Dirac 广义函数), 找不到可积控制函数.
+\end{attnblock}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{逼近定理的证明 (二): 分解为 $I_1(h)$ 与 $I_2(h)$}
+
+由 $\dfrac{p}{\sqrt{\pi}} \displaystyle\int_0^{\infty} e^{-p^2 t^2/4} ~ \mathrm{d} t = 1$, 从 \textcircled{$\ast$} 中减去 $f(x)$:
+\[
+\textcircled{$\ast$} - f(x) = \frac{p}{2\sqrt{\pi}} \int_0^{\infty} \big( f(x+t) + f(x-t) - 2 f(x) \big) e^{-p^2 t^2/4} ~ \mathrm{d} t .
+\]
+
+\pause
+
+任意 $h > 0$, 把积分拆成两段 $I_1(h) + I_2(h)$:
+\[
+= \underbrace{\frac{p}{2\sqrt{\pi}} \int_0^{h} \big( \cdots \big) e^{-p^2 t^2/4} ~ \mathrm{d} t}_{I_1(h)}
++ \underbrace{\frac{p}{2\sqrt{\pi}} \int_{h}^{\infty} \big( \cdots \big) e^{-p^2 t^2/4} ~ \mathrm{d} t}_{I_2(h)} .
+\]
+
+\pause
+
+\textbf{$I_1(h)$}: 被积函数与引理同型 (差常数倍), 对 $f(x+t)$ 与 $f(x-t)$ (镜像函数的勒贝格点同为 a.e.\ 点) 分别应用引理再相加:
+\[
+I_1(h) \to 0 \qquad (h \to 0^+, \text{ 关于 } p \text{ 一致}) .
+\]
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{逼近定理的证明 (三): $I_2(h)$ 的估计与收尾}
+
+对 a.e.\ $x$ (勒贝格点) 与任意 $h > 0$:
+\[
+|I_2(h)| \leqslant \frac{p}{2\sqrt{\pi}} e^{-p^2 h^2/4} \int_h^{\infty} |f(x+t) + f(x-t)| ~ \mathrm{d} t
++ \frac{p}{\sqrt{\pi}} |f(x)| \int_h^{\infty} e^{-p^2 t^2/4} ~ \mathrm{d} t .
+\]
+
+\pause
+
+第一项中的积分 $\leqslant 2 \| f \|_1$ (正负两个尾巴各 $\| f \|_1$); 记 $\varphi(y) := \int_y^{\infty} e^{-s^2/4} ~ \mathrm{d} s$ (收敛, 故 $\varphi(ph) \to 0$, $p \to \infty$):
+\[
+|I_2(h)| \leqslant \frac{p \| f \|_1}{\sqrt{\pi}}\, e^{-p^2 h^2/4} + \frac{|f(x)|}{\sqrt{\pi}}\, \varphi(ph) .
+\]
+
+\pause
+
+\textbf{收尾}: 固定使 $|I_1(h)| < \varepsilon$ 的 $h$ (引理); 对这个固定的 $h$, $p e^{-p^2 h^2/4} \to 0$ 且 $\varphi(ph) \to 0$, 故 $\exists\, N$, 当 $p > N$ 时 $|I_2(h)| < \varepsilon$. 于是
+\[
+|\textcircled{$\ast$} - f(x)| \leqslant |I_1(h)| + |I_2(h)| < 2 \varepsilon ,
+\]
+即 \textcircled{$\ast$} 对 a.e.\ $x$ 成立. \qed
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{推论: 反演公式与唯一性}
+
+\begin{cor}[反演公式]
+设 $f, \hat{f} \in L^1(\mathbb{R})$, 则 $f(x) = \int_{-\infty}^{\infty} \hat{f}(t)\, e^{itx} ~ \mathrm{d} t$ 对 a.e.\ $x \in \mathbb{R}$ 成立.
+\end{cor}
+
+\startproof[bg=yellow, fg=red](证明)
+见逼近定理后的注: $\hat{f} \in L^1$ 时由控制收敛定理取极限. \qed
+
+\pause
+
+\begin{remark}[唯一性]
+若 $\hat{f} \equiv 0$, 则由反演公式 $f(x) = 0$ a.e., 即 $f \sim 0$. 故
+\[
+\ker \big( \hat{\cdot}\, : L^1 \to \mathcal{C}_0 \big) = \{ f:\ f \sim 0 \} =: L^0 ,
+\]
+从而 $f \mapsto \hat{f}$ 诱导\alert{单射} $L^1(\mathbb{R}) / L^0 \to \mathcal{C}_0(\mathbb{R}) / (\mathcal{C}_0(\mathbb{R}) \cap L^0)$: 傅里叶变换在 a.e.\ 等价类意义下一一对应 (唯一性定理).
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{微分性质}
+
+\begin{thm}[可微性]
+设 $x^r f(x) \in L^1(\mathbb{R})$ ($r \in \mathbb{N}$), 则 $\hat{f} \in \mathcal{C}^r(\mathbb{R})$, 且
+\[
+\frac{\mathrm{d}^r}{\mathrm{d} t^r}\, \hat{f}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x)\, (-ix)^r\, e^{-itx} ~ \mathrm{d} x .
+\]
+\end{thm}
+
+\startproof[bg=yellow, fg=red](证明)
+对 $r = 1$ 证明即可 (一般情形归纳). 含参变量积分的被积函数满足: $\frac{\partial}{\partial t} \big( f(x) e^{-itx} \big) = f(x) (-ix) e^{-itx}$ 关于 $x$ 可积, 关于 $t$ 处处存在, 且被 $L^1$ 函数控制: $|\frac{\partial}{\partial t} (f(x) e^{-itx})| = |x f(x)|$. 由\alert{积分号下求导}定理:
+\[
+\frac{\mathrm{d}}{\mathrm{d} t}\, \hat{f}(t)
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{\partial}{\partial t} \big( f(x) e^{-itx} \big) ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x) (-ix) e^{-itx} ~ \mathrm{d} x .
+\]
+\qed
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{可微性: 注记与例子}
+
+\begin{remark}
+条件 $x^r f(x) \in L^1(\mathbb{R})$ 是 $\hat{f} \in \mathcal{C}^r(\mathbb{R})$ 的\alert{充分非必要}条件.
+\end{remark}
+
+\pause
+
+\begin{eg}
+$f(x) = 4 x^{-2} \sin^2 \frac{x}{2}$: $x f(x) = 4 x^{-1} \sin^2 \frac{x}{2}$ \alert{不可积} ($|x|$ 充分大的区间上 $\sin^2 \frac{x}{2} \geqslant \frac{1}{2}$, 尾部似 $\frac{1}{x}$, 调和发散). 但
+\[
+\hat{f}(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{4 \sin^2 \frac{x}{2}}{x^2}\, e^{-itx} ~ \mathrm{d} x
+= \frac{4}{\pi} \int_0^{\infty} \frac{\sin^2 \frac{x}{2}}{x^2} \cos(tx) ~ \mathrm{d} x
+= \begin{cases} 1 - |t|, & |t| \leqslant 1, \\ 0, & |t| > 1, \end{cases}
+\]
+(中间一步: 虚部的被积函数为奇函数且绝对可积, 积分为零.) 此 $\hat{f}$ 连续且分段线性, 但在 $t = \pm 1$ 处不可导: 定理的条件是充分的, 不是必要的.
+\end{eg}
+
+\end{frame}
+
+%------------------------------------------------
+
+\section[$L^2$ 理论]{依 $L^2$ 意义的傅里叶变换}
+
+%------------------------------------------------
+
+\begin{frame}{定义 (定理): 依 $L^2$ 意义的傅里叶变换}
+
+$L^1(\mathbb{R})$ 与 $L^2(\mathbb{R})$ \alert{互不包含}: 对 $f \in L^2$ 而非 $L^1$ 的函数, 积分 $\frac{1}{2\pi} \int f(x) e^{-itx} ~ \mathrm{d} x$ 可能根本无意义, 需要新的定义方式.
+
+\pause
+
+\begin{Def}[依 $L^2$ 意义的傅里叶变换]
+设 $f \in L^2(\mathbb{R})$, 对 $n \in \mathbb{N}$ 令
+\[
+g_n(t) := \frac{1}{2\pi} \int_{-n}^{n} f(x)\, e^{-itx} ~ \mathrm{d} x
+= \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x)\, \chi_{(-n,n)}(x)\, e^{-itx} ~ \mathrm{d} x
+\]
+(截断 $f \cdot \chi_{(-n,n)} \in L^1 \cap L^2$, 故 $g_n$ 良定义). 若 $g_n$ 在 $L^2(\mathbb{R})$ 中\alert{强收敛}于某个 $g$, 则称 $g$ 为 $f$ 依 $L^2$ 意义的傅里叶变换, 记
+\[
+\hat{f}(t) = g(t) = \mathop{\operatorname{l.i.m.}}\limits_{n \to \infty}\, \frac{1}{2\pi} \int_{-n}^{n} f(x)\, e^{-itx} ~ \mathrm{d} x .
+\]
+\end{Def}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{帕塞瓦尔公式}
+
+\begin{thm}[存在性与帕塞瓦尔公式]
+上述强收敛的极限 $g$ 必存在, 且\alert{帕塞瓦尔 (Parseval) 公式}成立:
+\[
+\int_{-\infty}^{\infty} |f(x)|^2 ~ \mathrm{d} x = 2\pi \int_{-\infty}^{\infty} |\hat{f}(t)|^2 ~ \mathrm{d} t .
+\]
+\end{thm}
+
+\pause
+
+\begin{remark}
+\begin{itemize}
+\item $\hat{\cdot}: L^2(\mathbb{R}) \to L^2(\mathbb{R})$ 为线性变换; 帕塞瓦尔公式即 $\| \hat{f} \|_2 = \frac{1}{\sqrt{2\pi}} \| f \|_2$: 变换相差常数是等距的;
+\item 证明概要见下帧, 细节从略.
+\end{itemize}
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{存在性证明概要: 三个步骤}
+
+\begin{enumerate}
+\item \textbf{特征函数}: 对 $\chi = \chi_{(a,b)}$, 直接计算 (Dirichlet 积分) 验证 a.e.\ $x \in \mathbb{R}$:
+\[
+\chi(x) = \lim_{n \to \infty} \int_{-n}^{n} \hat{\chi}(t)\, e^{itx} ~ \mathrm{d} t ;
+\]
+\pause
+\item \textbf{紧支集简单函数}: 对特征函数的有限线性组合 $\varphi$ (支集紧), 同样的重构式与帕塞瓦尔公式 $\int |\varphi|^2 = 2\pi \int |\hat{\varphi}|^2$ 成立;
+\pause
+\item \textbf{一般 $f \in L^2$}: 对 $f_n := f \cdot \chi_{(-n,n)}$, 取紧支集简单函数列 $\{\varphi_{k,n}\}_{k \in \mathbb{N}}$ 使 $\varphi_{k,n} \to f_n$ (在 $L^2(-n,n)$ 中), 用帕塞瓦尔公式证明 $\{g_n(t) = \hat{f}_n(t)\}$ 是 $L^2(\mathbb{R})$ 中的\alert{基本列} (完备性给出极限), 且公式在极限中保持.
+\end{enumerate}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{$L^2$ 反演公式}
+
+\begin{thm}[$L^2$ 反演公式]
+设 $f \in L^2(\mathbb{R})$, $\hat{f}(t)$ 为 $f$ 依 $L^2$ 意义的傅里叶变换, 则 $\hat{f} \in L^2(\mathbb{R})$, 且有反演公式
+\[
+\hat{f}(t) = \frac{\mathrm{d}}{\mathrm{d} t} \left( \frac{1}{2\pi} \int_{-\infty}^{\infty} f(u)\, \frac{e^{-iut} - 1}{-iu} ~ \mathrm{d} u \right) \quad \text{a.e.\ } t \in \mathbb{R},
+\]
+\[
+f(x) = \frac{\mathrm{d}}{\mathrm{d} x} \left( \int_{-\infty}^{\infty} \hat{f}(t)\, \frac{e^{itx} - 1}{it} ~ \mathrm{d} t \right) \quad \text{a.e.\ } x \in \mathbb{R}.
+\]
+\end{thm}
+
+\pause
+
+\begin{remark}
+$\hat{f} \in L^2$ 而未必 $\in L^1$, 反演不能写成逐点收敛的普通积分; 「变上限积分再求导」的形式绕开了这一障碍 (求导在 a.e.\ 意义下进行). 证明从略.
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{卷积定理}
+
+回忆: $f, g$ 同时 $\in L^1$ 或同时 $\in L^2$ 时, 卷积定义为 $(f * g)(x) = \int_{-\infty}^{\infty} f(t) g(x - t) ~ \mathrm{d} t$, 它在傅里叶变换下性质极好.
+
+\pause
+
+\begin{thm}[卷积定理]
+\begin{enumerate}
+\item 当 $f, g \in L^1(\mathbb{R})$ 时, $\widehat{f * g}\,(t) = 2\pi\, \hat{f}(t)\, \hat{g}(t)$;
+\item 当 $f, g \in L^2(\mathbb{R})$ 时, $(f * g)(t) = 2\pi \int_{-\infty}^{\infty} \hat{f}(u)\, \hat{g}(u)\, e^{itu} ~ \mathrm{d} u$.
+\end{enumerate}
+\end{thm}
+
+\startproof[bg=yellow, fg=red]((1) 的证明)
+$f(u) g(v) \in L^1(\mathbb{R}^2)$, Fubini 定理与代换 $x = u + v$:
+\begin{align*}
+\widehat{f * g}\,(t)
+&= \frac{1}{2\pi} \iint_{\mathbb{R}^2} f(u) g(v)\, e^{-it(u+v)} ~ \mathrm{d} u\, \mathrm{d} v \\
+&= \frac{1}{2\pi} \Big( \int_{-\infty}^{\infty} f(u) e^{-itu} ~ \mathrm{d} u \Big) \Big( \int_{-\infty}^{\infty} g(v) e^{-itv} ~ \mathrm{d} v \Big)
+= 2\pi\, \hat{f}(t)\, \hat{g}(t) .
+\end{align*}
+\qed
+
+\pause
+
+\begin{remark}
+(2) 由 (1) 与 $L^2$ 理论的逼近手续得到, 证明从略.
+\end{remark}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{小结}
+
+\begin{itemize}
+\item \textbf{从级数到积分}: 周期 $T \to \infty$ 时傅里叶级数过渡为傅里叶积分; $L^1$ 傅里叶变换 $\hat{f}(t) = \frac{1}{2\pi} \int f e^{-itx} ~ \mathrm{d} x$ (对应系数) 与傅里叶积分 (对应级数);
+\pause
+\item \textbf{基本性质}: 线性, $\| \hat{f} \|_{\infty} \leqslant \frac{1}{2\pi} \| f \|_1$; 平移 $\leftrightarrow$ 调制, 缩放; $\hat{f}$ 有界连续, Riemann-Lebesgue 定理给出 $\hat{f} \in \mathcal{C}_0(\mathbb{R})$;
+\pause
+\item \textbf{反演与唯一性}: 勒贝格点引理 + Gauss 核逼近定理; $\hat{f} \in L^1$ 时反演公式成立; $\ker = L^0$, a.e.\ 等价类意义下的单射 (唯一性);
+\pause
+\item \textbf{可微性}: $x^r f \in L^1 \Rightarrow \hat{f} \in \mathcal{C}^r$ 且可积分号下求导 (条件充分非必要);
+\pause
+\item \textbf{$L^2$ 理论}: 截断 + l.i.m.\ 定义; 帕塞瓦尔公式 $\| f \|_2^2 = 2\pi \| \hat{f} \|_2^2$; $L^2$ 反演公式 (求导形式); 卷积定理 ($L^1$ 与 $L^2$ 两款).
+\end{itemize}
+
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{展望}
+
+\begin{itemize}
+\item \textbf{期末复习}: 总复习中的「傅里叶变换」纲要与本节一一对应, 可对照巩固;
+\pause
+\item \textbf{后续课程}: 泛函分析的分布理论将把本节出现的 $\delta$ 型尖峰 (Dirac 广义函数) 纳入严格框架; Fourier 分析还将在抽象群上推广, 成为调和分析的起点.
+\end{itemize}
 
 \end{frame}
 
