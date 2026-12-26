@@ -3,95 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>数学分析交互式可视化教学平台（20模块完整版）</title>
+  <title>数学分析交互式可视化教学平台（25模块）</title>
+  <link rel="icon" href="data:," />
   <!-- 第三方库已放到本地（断网也能用）：KaTeX 0.16.9 -> vendor/katex/，three.js r128 -> vendor/three.min.js -->
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
   <script src="vendor/katex/katex.min.js"></script>
   <script src="vendor/three.min.js"></script>
-  <style>
-    :root { --bg-app:#f1f5f9; --bg-side:#0f172a; --bg-card:#fff; --text:#1e293b; --muted:#64748b; --pri:#2563eb; --ok:#059669; --ok-bg:#d1fae5; --err:#dc2626; --err-bg:#fee2e2; --warn:#d97706; --warn-bg:#fef3c7; --acc:#f59e0b; --bdr:#e2e8f0; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg-app); color:var(--text); height:100vh; display:flex; overflow:hidden; }
-    .sidebar { width:268px; background:var(--bg-side); color:#cbd5e1; display:flex; flex-direction:column; flex-shrink:0; border-right:1px solid #1e293b; }
-    .sidebar-header { padding:16px 15px 12px; border-bottom:1px solid #1e293b; }
-    .sidebar-header h1 { font-size:15.5px; color:#fff; font-weight:700; }
-    .sidebar-header p { font-size:12px; color:#94a3b8; margin-top:4px; display:flex; justify-content:space-between; align-items:center; }
-    .progress-pill { background:rgba(16,185,129,0.22); color:#34d399; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
-    .topic-list { flex:1; overflow-y:auto; padding:8px; }
-    .topic-list::-webkit-scrollbar { width:5px; }
-    .topic-list::-webkit-scrollbar-thumb { background:#334155; border-radius:3px; }
-    .topic-item { display:flex; align-items:center; justify-content:space-between; padding:7.5px 10px; border-radius:8px; font-size:12.5px; margin-bottom:3px; cursor:pointer; color:#e2e8f0; background:rgba(255,255,255,0.03); transition:0.15s; }
-    .topic-item:hover { background:rgba(37,99,235,0.25); color:#fff; }
-    .topic-item.active { background:var(--pri)!important; color:#fff!important; font-weight:600; box-shadow:0 2px 8px rgba(37,99,235,0.4); }
-    .badge { font-size:10px; padding:1px 6px; border-radius:99px; flex-shrink:0; margin-left:5px; background:rgba(16,185,129,0.2); color:#34d399; }
-    .topic-item.active .badge { background:rgba(255,255,255,0.22); color:#fff; }
-    .main-area { flex:1; display:flex; flex-direction:column; min-width:0; height:100vh; }
-    .topbar { background:var(--bg-card); border-bottom:1px solid var(--bdr); padding:11px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
-    .topbar-title h2 { font-size:16.5px; font-weight:700; color:#0f172a; }
-    .topbar-formula { background:#f8fafc; border:1px solid var(--bdr); padding:5px 12px; border-radius:8px; font-size:13px; color:#0f172a; max-width:65%; overflow-x:auto; white-space:nowrap; }
-    .workspace { flex:1; display:flex; padding:12px; gap:12px; min-height:0; }
-    .canvas-panel { flex:1; background:var(--bg-card); border-radius:12px; border:1px solid var(--bdr); display:flex; flex-direction:column; overflow:hidden; position:relative; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
-    .control-panel { width:342px; background:var(--bg-card); border-radius:12px; border:1px solid var(--bdr); padding:14px 15px; overflow-y:auto; display:flex; flex-direction:column; gap:11px; flex-shrink:0; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
-    .module-view { display:none; width:100%; height:100%; }
-    .module-view.active { display:flex; }
-    .ctrl-group { border-bottom:1px solid var(--bdr); padding-bottom:10px; }
-    .ctrl-group:last-child { border-bottom:none; padding-bottom:0; }
-    .ctrl-label { font-size:12.5px; font-weight:600; color:#334155; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center; }
-    .val-tag { font-family:Consolas,monospace; font-size:12px; background:#f1f5f9; padding:2px 7px; border-radius:6px; color:var(--pri); font-weight:700; }
-    .mode-tabs { display:flex; background:#f1f5f9; padding:3px; border-radius:8px; margin-bottom:8px; }
-    .mode-tab { flex:1; text-align:center; padding:5px 4px; font-size:12px; font-weight:600; border-radius:6px; cursor:pointer; color:var(--muted); }
-    .mode-tab.active { background:#fff; color:var(--pri); box-shadow:0 1px 3px rgba(0,0,0,0.08); }
-    select,input[type="text"],input[type="number"] { padding:6px 9px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px; background:#fff; color:#1e293b; outline:none; width:100%; }
-    input[type="text"],input[type="number"] { font-family:Consolas,monospace; }
-    select:focus,input:focus { border-color:var(--pri); }
-    input[type="range"] { width:100%; accent-color:var(--pri); cursor:pointer; height:6px; }
-    .inline-fields { display:flex; gap:8px; align-items:center; margin-top:7px; }
-    .inline-field { flex:1; }
-    .inline-field label { display:block; font-size:11px; color:var(--muted); margin-bottom:2px; }
-    .syntax-hint { font-size:11px; color:var(--muted); margin-top:4px; line-height:1.35; }
-    .err-msg { font-size:12px; color:var(--err); background:var(--err-bg); padding:5px 8px; border-radius:6px; margin-top:6px; display:none; }
-    .warn-msg { font-size:12px; color:var(--warn); background:var(--warn-bg); padding:5px 8px; border-radius:6px; margin-top:6px; display:none; }
-    .btn-row { display:flex; gap:6px; flex-wrap:wrap; }
-    .btn { flex:1; padding:7px 9px; border-radius:8px; border:1px solid transparent; font-size:12px; font-weight:600; cursor:pointer; transition:0.15s; text-align:center; white-space:nowrap; }
-    .btn-sm { padding:4px 7px; font-size:11px; }
-    .btn-primary { background:var(--pri); color:#fff; }
-    .btn-primary:hover { background:#1d4ed8; }
-    .btn-outline { background:#fff; border-color:#cbd5e1; color:#334155; }
-    .btn-outline:hover { background:#f8fafc; }
-    .btn-accent { background:#fef3c7; color:#b45309; border-color:#fde68a; }
-    .status-box { padding:9px 10px; border-radius:8px; font-size:12px; line-height:1.48; font-weight:500; }
-    .status-success { background:var(--ok-bg); color:#065f46; border:1px solid #a7f3d0; }
-    .status-danger { background:var(--err-bg); color:#991b1b; border:1px solid #fecaca; }
-    .status-warn { background:var(--warn-bg); color:#92400e; border:1px solid #fde68a; }
-    .status-info { background:#f8fafc; color:#334155; border:1px solid var(--bdr); }
-    .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-    .metric-card { background:#f8fafc; border:1px solid var(--bdr); border-radius:8px; padding:7px 9px; }
-    .metric-card .m-title { font-size:11px; color:var(--muted); }
-    .metric-card .m-val { font-size:13.5px; font-weight:700; font-family:Consolas,monospace; color:#0f172a; margin-top:2px; }
-    .claim-box { background:#f8fafc; border:1px solid var(--bdr); border-radius:8px; padding:5px 10px; font-size:13.5px; color:#0f172a; overflow-x:auto; }
-    .claim-box .katex-display { margin:4px 0; }
-    .wit-table { width:100%; border-collapse:collapse; font-size:12px; font-family:Consolas,monospace; }
-    .wit-table th,.wit-table td { border:1px solid var(--bdr); padding:3px 5px; text-align:center; color:#334155; }
-    .wit-table th { background:#f1f5f9; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-weight:600; font-size:11.5px; }
-    .wit-table tr.cur td { background:#fef3c7; color:#b45309; font-weight:700; }
-    .wit-table td.bad { color:var(--err); font-weight:700; }
-    .wit-table td.none { color:var(--ok); font-weight:700; }
-    canvas.plot-canvas { width:100%; height:100%; display:block; }
-    .dual-canvas-wrap { display:flex; flex-direction:column; width:100%; height:100%; }
-    .dual-top,.dual-bottom { flex:1; position:relative; min-height:0; }
-    .dual-top { border-bottom:2px dashed #cbd5e1; }
-    .canvas-badge { position:absolute; top:9px; left:11px; background:rgba(255,255,255,0.92); border:1px solid var(--bdr); padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:600; color:#334155; pointer-events:none; }
-    .hint-overlay { position:absolute; bottom:10px; right:12px; background:rgba(15,23,42,0.75); color:#fff; padding:4px 11px; border-radius:99px; font-size:11.5px; pointer-events:none; }
-    .toggle-row { display:flex; align-items:center; justify-content:space-between; font-size:12.5px; padding:2px 0; }
-    .toggle-row input[type="checkbox"] { width:15px; height:15px; accent-color:var(--pri); cursor:pointer; }
-    .note-text { font-size:11.8px; color:var(--muted); line-height:1.5; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <aside class="sidebar">
     <div class="sidebar-header">
       <h1>数学分析可视化平台</h1>
-      <p><span>完整教学演示系统</span><span class="progress-pill">20 / 20 已就绪</span></p>
+      <p><span>完整教学演示系统</span><span class="progress-pill">25 / 25 已就绪</span></p>
     </div>
     <div class="topic-list" id="topicList"></div>
   </aside>
@@ -100,6 +24,7 @@
     <header class="topbar">
       <div class="topbar-title"><h2 id="moduleTitle">1、数列极限</h2></div>
       <div class="topbar-formula" id="moduleFormula"></div>
+      <div class="topbar-actions"><button class="btn btn-outline btn-sm" id="btnDemoMode">🖥️ 演示模式 (D)</button><button class="btn btn-outline btn-sm" id="btnFullscreen">⛶ 全屏 (F)</button></div>
     </header>
 
     <!-- 1. 数列极限 -->
@@ -200,7 +125,7 @@
     <div class="workspace module-view" id="view-zero">
       <div class="canvas-panel"><canvas id="canvasZero" class="plot-canvas"></canvas><div class="canvas-badge">闭区间异号与二分法寻根演示</div></div>
       <div class="control-panel">
-        <div class="ctrl-group"><div class="mode-tabs" id="zeroModeTabs"><div class="mode-tab active" data-mode="preset">📚 预设</div><div class="mode-tab" data-mode="custom">✏️ 自定义</div></div><div id="zeroPresetBox"><select id="zeroPreset"><option value="cubic">三次：x³ - x - 1</option><option value="trans">超越：cos(x) - x</option><option value="exp">指数：exp(x) - 3x</option></select></div><div id="zeroCustomBox" style="display:none;"><input type="text" id="zeroExprInput" value="x^3 - 2*x - 5" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnZeroApply">应用</button></div><div class="err-msg" id="zeroErrMsg"></div></div></div>
+        <div class="ctrl-group"><div class="mode-tabs" id="zeroModeTabs"><div class="mode-tab active" data-mode="preset">📚 预设</div><div class="mode-tab" data-mode="custom">✏️ 自定义</div></div><div id="zeroPresetBox"><select id="zeroPreset"><option value="cubic">三次：x³ - x - 1</option><option value="trans">超越：cos(x) - x</option><option value="exp">指数：exp(x) - 3x</option><option value="discont1">反例·内部不连续：1/(2x−1), [0,1]</option><option value="enddisc">反例·端点不连续：f(0)=1, f(x)=1−1/x, [0,0.8]</option></select></div><div id="zeroCustomBox" style="display:none;"><input type="text" id="zeroExprInput" value="x^3 - 2*x - 5" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnZeroApply">应用</button></div><div class="err-msg" id="zeroErrMsg"></div></div></div>
         <div class="ctrl-group"><div class="ctrl-label"><span>a</span><span class="val-tag" id="zeroAVal">0.00</span></div><input type="range" id="zeroASlider" min="-2.5" max="3.0" step="0.1" value="0.0" /><div class="ctrl-label" style="margin-top:6px;"><span>b</span><span class="val-tag" id="zeroBVal">2.50</span></div><input type="range" id="zeroBSlider" min="-2.5" max="3.0" step="0.1" value="2.5" /></div>
         <div class="ctrl-group"><div class="ctrl-label">二分迭代 (k = <span id="zeroIterTag">0</span>)</div><div class="btn-row"><button class="btn btn-primary" id="btnZeroStep">单步</button><button class="btn btn-accent" id="btnZeroAuto">▶ 自动</button><button class="btn btn-outline" id="btnZeroReset">重置</button></div></div>
         <div id="zeroStatus" class="status-box status-info"></div>
@@ -222,10 +147,10 @@
     <div class="workspace module-view" id="view-lhopital">
       <div class="canvas-panel"><canvas id="canvasLhop" class="plot-canvas"></canvas><div class="canvas-badge">左：f(x), g(x) 趋于 0 ｜ 右：参数轨迹 (g(x), f(x)) 在原点的割线/切线斜率比</div></div>
       <div class="control-panel">
-        <div class="ctrl-group"><div class="ctrl-label">选择 0/0 型未定式</div><select id="lhopPreset"><option value="sinx">sin(2x) / x（➔ 2）</option><option value="expx">(exp(x) - 1) / x（➔ 1）</option><option value="cosx2">(1 - cos(x)) / x²（➔ 0.5）</option><option value="lnx">ln(1 + x) / (2x)（➔ 0.5）</option></select></div>
+        <div class="ctrl-group"><div class="ctrl-label">选择 0/0 型未定式</div><select id="lhopPreset"><option value="sinx">sin(2x) / x（➔ 2）</option><option value="expx">(exp(x) - 1) / x（➔ 1）</option><option value="cosx2">(1 - cos(x)) / x²（➔ 0.5）</option><option value="lnx">ln(1 + x) / (2x)（➔ 0.5）</option><option value="fail">反例·洛必达失效：(x+x²sin(1/x))/x（比值→1, 导数比振荡）</option></select></div>
         <div class="ctrl-group"><div class="ctrl-label"><span>偏离 Δx = x - x₀</span><span class="val-tag" id="lhopDxVal">+0.80</span></div><input type="range" id="lhopDxSlider" min="-1.2" max="1.2" step="0.02" value="0.8" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnLhopPlay">▶ 动画 Δx → 0</button></div></div>
-        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">函数比 f/g（橙斜率）</div><div class="m-val" id="lhopRatio" style="color:var(--warn);">0</div></div><div class="metric-card"><div class="m-title">导数比极限（红斜率）</div><div class="m-val" id="lhopLim" style="color:var(--err);">0</div></div></div></div>
-        <div class="ctrl-group"><p class="note-text">• 把 (g(x), f(x)) 看作参数曲线，f(x)/g(x) 就是原点连向动点的割线斜率，极限等于原点切线斜率 f'/g'。</p></div>
+        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">函数比 f/g（橙斜率）</div><div class="m-val" id="lhopRatio" style="color:var(--warn);">0</div></div><div class="metric-card"><div class="m-title" id="lhopLimTitle">导数比极限（红斜率）</div><div class="m-val" id="lhopLim" style="color:var(--err);">0</div></div></div></div>
+        <div class="ctrl-group"><p class="note-text" id="lhopNote">• 把 (g(x), f(x)) 看作参数曲线，f(x)/g(x) 就是原点连向动点的割线斜率，极限等于原点切线斜率 f'/g'。</p></div>
       </div>
     </div>
 
@@ -267,7 +192,7 @@
     <div class="workspace module-view" id="view-concavity">
       <div class="canvas-panel"><canvas id="canvasConc" class="plot-canvas"></canvas><div class="canvas-badge">蓝：f''&gt;0（U形/弦在上方）｜ 橙：f''&lt;0（∩形/弦在下方）｜ ★ 拐点</div></div>
       <div class="control-panel">
-        <div class="ctrl-group"><div class="mode-tabs" id="concModeTabs"><div class="mode-tab active" data-mode="preset">📚 预设</div><div class="mode-tab" data-mode="custom">✏️ 自定义</div></div><div id="concPresetBox"><select id="concPreset"><option value="cubic">单拐点：0.3x³ - 0.6x + 1.5</option><option value="bell">双拐点：3 / (1 + x²)</option><option value="sin">周期波：sin(1.5x) + 1.5</option></select></div><div id="concCustomBox" style="display:none;"><input type="text" id="concExprInput" value="0.2*x^4 - x^2 + 2" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnConcApply">应用</button></div><div class="err-msg" id="concErrMsg"></div></div></div>
+        <div class="ctrl-group"><div class="mode-tabs" id="concModeTabs"><div class="mode-tab active" data-mode="preset">📚 预设</div><div class="mode-tab" data-mode="custom">✏️ 自定义</div></div><div id="concPresetBox"><select id="concPreset"><option value="bell">双拐点：3 / (1 + x²)</option><option value="cubic">单拐点：0.3x³ - 0.6x + 1.5</option><option value="sin">周期波：sin(1.5x) + 1.5</option></select></div><div id="concCustomBox" style="display:none;"><input type="text" id="concExprInput" value="0.2*x^4 - x^2 + 2" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnConcApply">应用</button></div><div class="err-msg" id="concErrMsg"></div></div></div>
         <div class="ctrl-group"><div class="ctrl-label"><span>弦左端 x₁</span><span class="val-tag" id="concX1Val">-1.20</span></div><input type="range" id="concX1Slider" min="-2.6" max="2.5" step="0.05" value="-1.2" /><div class="ctrl-label" style="margin-top:6px;"><span>弦右端 x₂</span><span class="val-tag" id="concX2Val">-0.20</span></div><input type="range" id="concX2Slider" min="-2.5" max="2.8" step="0.05" value="-0.2" /></div>
         <div id="concStatus" class="status-box status-info"></div>
       </div>
@@ -299,9 +224,9 @@
       <div class="canvas-panel"><canvas id="canvasDefint" class="plot-canvas"></canvas><div class="canvas-badge">曲边梯形分割、黎曼和与达布和逼近</div></div>
       <div class="control-panel">
         <div class="ctrl-group"><div class="mode-tabs" id="defModeTabs"><div class="mode-tab active" data-mode="preset">📚 预设</div><div class="mode-tab" data-mode="custom">✏️ 自定义</div></div><div id="defPresetBox"><select id="defPreset"><option value="para">0.3x² + 0.4, [0, 3]</option><option value="sin">sin(x) + 1.4, [0, 3.5]</option><option value="circle">四分之一圆：√(9 - x²), [0, 3]</option></select></div><div id="defCustomBox" style="display:none;"><input type="text" id="defExprInput" value="exp(-0.2*x^2)*2" /><div class="inline-fields"><div class="inline-field"><label>a</label><input type="number" id="defAInput" value="0" step="0.5" /></div><div class="inline-field"><label>b</label><input type="number" id="defBInput" value="3" step="0.5" /></div></div><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnDefApply">应用</button></div><div class="err-msg" id="defErrMsg"></div></div></div>
-        <div class="ctrl-group"><div class="ctrl-label">取点方式</div><select id="defMethod"><option value="mid">中点矩形法</option><option value="left">左端点矩形</option><option value="right">右端点矩形</option><option value="upper">达布上和（最大值）</option><option value="lower">达布下和（最小值）</option></select></div>
+        <div class="ctrl-group"><div class="ctrl-label">取点方式</div><select id="defMethod"><option value="mid">中点矩形法</option><option value="left">左端点矩形</option><option value="right">右端点矩形</option><option value="upper">达布上和（最大值）</option><option value="lower">达布下和（最小值）</option></select><label class="toggle-row" style="margin-top:7px;"><span>同屏对比达布上和 Uₙ 与下和 Lₙ</span><input type="checkbox" id="chkDefBoth" /></label></div>
         <div class="ctrl-group"><div class="ctrl-label"><span>分割份数 n</span><span class="val-tag" id="defNVal">8</span></div><input type="range" id="defNSlider" min="2" max="100" step="1" value="8" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnDefPlay">▶ n 加密逼近</button></div></div>
-        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">黎曼和 Sₙ</div><div class="m-val" id="defSn" style="color:var(--pri);">0</div></div><div class="metric-card"><div class="m-title">精确值 I</div><div class="m-val" id="defExact" style="color:var(--ok);">0</div></div><div class="metric-card" style="grid-column:span 2;"><div class="m-title">误差 |Sₙ - I|</div><div class="m-val" id="defErr" style="color:var(--warn);">0</div></div></div></div>
+        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title" id="defT1">黎曼和 Sₙ</div><div class="m-val" id="defSn" style="color:var(--pri);">0</div></div><div class="metric-card"><div class="m-title" id="defT2">精确值 I</div><div class="m-val" id="defExact" style="color:var(--ok);">0</div></div><div class="metric-card" style="grid-column:span 2;"><div class="m-title" id="defT3">误差 |Sₙ - I|</div><div class="m-val" id="defErr" style="color:var(--warn);">0</div></div></div></div>
       </div>
     </div>
 
@@ -309,9 +234,10 @@
     <div class="workspace module-view" id="view-ftc">
       <div class="canvas-panel"><div class="dual-canvas-wrap"><div class="dual-top"><canvas id="canvasFtcTop" class="plot-canvas"></canvas><div class="canvas-badge">上屏：f(t)、累积面积与微元 ΔS</div></div><div class="dual-bottom"><canvas id="canvasFtcBottom" class="plot-canvas"></canvas><div class="canvas-badge">下屏：Φ(x) = ∫ₐˣ f(t)dt 与切线斜率 Φ'(x)</div></div></div></div>
       <div class="control-panel">
-        <div class="ctrl-group"><div class="mode-tabs" id="ftcModeTabs"><div class="mode-tab active" data-mode="preset">📚 预设</div><div class="mode-tab" data-mode="custom">✏️ 自定义</div></div><div id="ftcPresetBox"><select id="ftcPreset"><option value="sinShift">sin(t) + 1.2</option><option value="cosSign">cos(1.5t)（正负抵消）</option><option value="para">0.25t²</option><option value="gauss">2·exp(-t²/2)</option></select></div><div id="ftcCustomBox" style="display:none;"><input type="text" id="ftcExprInput" value="0.3*x^2 + sin(2*x)" /><div class="inline-fields"><div class="inline-field"><label>a</label><input type="number" id="ftcAInput" value="-1" step="0.5" /></div><div class="inline-field"><label>xₘₐₓ</label><input type="number" id="ftcMaxInput" value="4.5" step="0.5" /></div></div><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnFtcApply">应用</button></div><div class="err-msg" id="ftcErrMsg"></div><div class="warn-msg" id="ftcWarnMsg"></div></div></div>
+        <div class="ctrl-group"><div class="mode-tabs" id="ftcModeTabs"><div class="mode-tab active" data-mode="preset">📚 预设</div><div class="mode-tab" data-mode="custom">✏️ 自定义</div></div><div id="ftcPresetBox"><select id="ftcPreset"><option value="sinShift">sin(t) + 1.2</option><option value="cosSign">cos(1.5t)（正负抵消）</option><option value="para">0.25t²</option><option value="gauss">2·exp(-t²/2)</option><option value="jump">反例·跳跃被积函数（Φ 在 t=1 出折点）</option></select></div><div id="ftcCustomBox" style="display:none;"><input type="text" id="ftcExprInput" value="0.3*x^2 + sin(2*x)" /><div class="inline-fields"><div class="inline-field"><label>a</label><input type="number" id="ftcAInput" value="-1" step="0.5" /></div><div class="inline-field"><label>xₘₐₓ</label><input type="number" id="ftcMaxInput" value="4.5" step="0.5" /></div></div><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnFtcApply">应用</button></div><div class="err-msg" id="ftcErrMsg"></div><div class="warn-msg" id="ftcWarnMsg"></div></div></div>
         <div class="ctrl-group"><div class="ctrl-label"><span>积分上限 x</span><span class="val-tag" id="ftcXVal">2.00</span></div><input type="range" id="ftcXSlider" min="-2.5" max="4.5" step="0.02" value="2.0" /><label class="toggle-row" style="margin-top:6px;"><span>显示微元 ΔS</span><input type="checkbox" id="chkFtcMicro" checked /></label><div style="margin-top:7px;" class="btn-row"><button class="btn btn-primary" id="btnFtcPlay">▶ 动态扫描</button><button class="btn btn-outline" id="btnFtcReset">回起点</button></div></div>
         <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">f(x)</div><div class="m-val" id="mFx" style="color:var(--pri);">0</div></div><div class="metric-card"><div class="m-title">Φ'(x)</div><div class="m-val" id="mFp" style="color:var(--ok);">0</div></div><div class="metric-card" style="grid-column:span 2;"><div class="m-title">累积面积 Φ(x)</div><div class="m-val" id="mArea">0</div></div></div></div>
+        <div id="ftcKinkNote" class="status-box status-warn" style="display:none;"></div>
       </div>
     </div>
 
@@ -362,966 +288,86 @@
         <div id="impStatus" class="status-box status-success"></div>
       </div>
     </div>
+    <!-- 21. 一致连续 -->
+    <div class="workspace module-view" id="view-unifcont">
+      <div class="canvas-panel"><canvas id="canvasUnifcont" class="plot-canvas"></canvas><div class="canvas-badge">滑动玻璃盒（高 2ε、宽 2δ）：曲线从上下边框捅出即失败；下方纸带 = 每个点的最大可用 δ*(x)</div></div>
+      <div class="control-panel">
+        <div class="ctrl-group"><div class="ctrl-label">选择函数与区间</div><select id="ucPreset"><option value="smooth">连续 + 闭区间：sin(x)+1.5, [0,4]</option><option value="steep">反例·陡峭：1/x, (0,1)</option><option value="osc">反例·有界震荡：sin(1/x), (0,1)</option><option value="steep2">反例·斜率无界：x², [0,+∞)（可拖窗口）</option></select>
+          <div id="ucWinWrap" style="display:none;margin-top:7px;"><div class="ctrl-label"><span>观察区间右端 b</span><span class="val-tag" id="ucBVal">5.0</span></div><input type="range" id="ucBSlider" min="2" max="12" step="0.5" value="5" /></div></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>精度 ε</span><span class="val-tag" id="ucEpsVal">0.30</span></div><input type="range" id="ucEpsSlider" min="0.05" max="1.5" step="0.02" value="0.3" /></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>观察点 x₀</span><span class="val-tag" id="ucX0Val">2.00</span></div><input type="range" id="ucX0Slider" min="0" max="4" step="0.01" value="2" /><div class="ctrl-label" style="margin-top:6px;"><span>盒宽半径 δ</span><span class="val-tag" id="ucDeltaVal">0.300</span></div><input type="range" id="ucDeltaSlider" min="0.002" max="1.5" step="0.002" value="0.3" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnUcMaxDelta">自动收缩到该点最大 δ</button></div></div>
+        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">该点最大可用 δ*(x₀)</div><div class="m-val" id="ucDeltaStar" style="color:var(--pri);">-</div></div><div class="metric-card"><div class="m-title">全区间通行证 inf δ*</div><div class="m-val" id="ucCertVal" style="color:var(--ok);">-</div></div></div></div>
+        <div id="ucStatus" class="status-box status-info"></div>
+        <div class="ctrl-group"><p class="note-text" id="ucNote"></p></div>
+      </div>
+    </div>
+
+    <!-- 22. Taylor 公式与余项 -->
+    <div class="workspace module-view" id="view-taylor">
+      <div class="canvas-panel"><canvas id="canvasTaylor" class="plot-canvas"></canvas><div class="canvas-badge">蓝：f(x)　橙：Taylor 多项式 Pₙ(x)　绿虚线：余项 Rₙ = f − Pₙ　红虚线：收敛边界</div></div>
+      <div class="control-panel">
+        <div class="ctrl-group"><div class="ctrl-label">选择函数</div><select id="tayPreset"><option value="exp">eˣ（处处收敛）</option><option value="sin">sin x（处处收敛）</option><option value="ln">ln(1+x)（半径 1：奇点 x=−1）</option><option value="rat">1/(1+x²)（半径 1：奇点 x=±i）</option><option value="flat">e^(−1/x²)（泰勒级数恒为 0）</option></select></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>阶数 n</span><span class="val-tag" id="tayNVal">4</span></div><input type="range" id="tayNSlider" min="0" max="24" step="1" value="4" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnTaylorPlay">▶ 动画 n：0 → 24</button></div></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>展开点 x₀</span><span class="val-tag" id="tayX0Val">0.00</span></div><input type="range" id="tayX0Slider" min="-2" max="1.8" step="0.05" value="0" /></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>观察点 x</span><span class="val-tag" id="tayXeVal">1.20</span></div><input type="range" id="tayXeSlider" min="-4" max="3" step="0.05" value="1.2" /></div>
+        <div class="ctrl-group"><label class="toggle-row"><span>显示余项 Rₙ(x) = f(x) − Pₙ(x)</span><input type="checkbox" id="chkTaylorErr" /></label></div>
+        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">f(x)</div><div class="m-val" id="tayF" style="color:#1e40af;">-</div></div><div class="metric-card"><div class="m-title">Pₙ(x)</div><div class="m-val" id="tayP" style="color:var(--warn);">-</div></div><div class="metric-card" style="grid-column:span 2;"><div class="m-title">余项 |Rₙ(x)| = |f − Pₙ|</div><div class="m-val" id="tayR" style="color:var(--ok);">-</div></div></div></div>
+        <div id="tayStatus" class="status-box status-info"></div>
+      </div>
+    </div>
+
+    <!-- 23. Riemann 重排定理 -->
+    <div class="workspace module-view" id="view-rearrange">
+      <div class="canvas-panel"><canvas id="canvasRr" class="plot-canvas"></canvas><div class="canvas-badge">贪心重排：部分和低于目标 S 就取下一个正项，高于就取下一个负项 → 缠绕着收敛到任意 S</div></div>
+      <div class="control-panel">
+        <div class="ctrl-group"><div class="ctrl-label">选择级数</div><select id="rrPreset"><option value="harm">交错调和：1 − 1/2 + 1/3 − 1/4 + ⋯</option><option value="root">交错根幂：1 − 1/√2 + 1/√3 − ⋯</option></select></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>目标和 S</span><span class="val-tag" id="rrSVal">2.00</span></div><input type="range" id="rrSSlider" min="-0.8" max="2.4" step="0.05" value="2" /></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>重排步数 k</span><span class="val-tag" id="rrKVal">300</span></div><input type="range" id="rrKSlider" min="0" max="2400" step="1" value="300" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnRrPlay">▶ 动画重排</button><button class="btn btn-outline" id="btnRrReset">回到 k=0</button></div></div>
+        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">已用正项 p</div><div class="m-val" id="rrP" style="color:var(--err);">0</div></div><div class="metric-card"><div class="m-title">已用负项 q</div><div class="m-val" id="rrQ" style="color:var(--pri);">0</div></div><div class="metric-card"><div class="m-title">当前比 p : q</div><div class="m-val" id="rrRatio" style="color:var(--warn);">-</div></div><div class="metric-card"><div class="m-title">当前部分和</div><div class="m-val" id="rrSum" style="color:var(--ok);">0</div></div></div></div>
+        <div id="rrStatus" class="status-box status-info"></div>
+        <div class="ctrl-group"><p class="note-text" id="rrNote"></p></div>
+      </div>
+    </div>
+
+    <!-- 24. 一致收敛 vs 逐点收敛 -->
+    <div class="workspace module-view" id="view-unifconv">
+      <div class="canvas-panel"><canvas id="canvasUcv" class="plot-canvas"></canvas><div class="canvas-badge">蓝：极限函数 f　橙：fₙ（浅橙：更小的 n）　绿管：f ± ε —— 整条曲线钻进管子才算一致收敛</div></div>
+      <div class="control-panel">
+        <div class="ctrl-group"><div class="ctrl-label">选择序列 / 级数</div><select id="ucvPreset"><option value="seq">函数列 fₙ = xⁿ（极限函数在 x=1 断开）</option><option value="bump">移动鼓包 n²xe^(−nx)（∫ → 1 ≠ 0）</option><option value="mtest">部分和 Σxᵏ/k²（M-判别 → 一致收敛）</option></select></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>序号 n</span><span class="val-tag" id="ucvNVal">5</span></div><input type="range" id="ucvNSlider" min="1" max="200" step="1" value="5" /></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>管的半径 ε</span><span class="val-tag" id="ucvEpsVal">0.10</span></div><input type="range" id="ucvEpsSlider" min="0.02" max="0.6" step="0.01" value="0.1" /></div>
+        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">supₓ |fₙ − f|（数值）</div><div class="m-val" id="ucvSup" style="color:var(--err);">-</div></div><div class="metric-card"><div class="m-title">∫₀¹ fₙ dx</div><div class="m-val" id="ucvInt" style="color:var(--pri);">-</div></div></div></div>
+        <div id="ucvStatus" class="status-box status-info"></div>
+        <div class="ctrl-group"><p class="note-text" id="ucvNote"></p></div>
+      </div>
+    </div>
+
+    <!-- 25. Fourier 级数与 Gibbs 现象 -->
+    <div class="workspace module-view" id="view-fourier">
+      <div class="canvas-panel"><canvas id="canvasFr" class="plot-canvas"></canvas><div class="canvas-badge">蓝：Fourier 部分和 S_N(x)　灰虚线：原函数　右上：跳变右侧放大 —— 过冲恒约跳高的 8.95%</div></div>
+      <div class="control-panel">
+        <div class="ctrl-group"><div class="ctrl-label">选择波形</div><select id="frPreset"><option value="square">方波（跳变高度 2）</option><option value="saw">锯齿波（跳变高度 2）</option><option value="tri">三角波（连续 → 无 Gibbs）</option></select></div>
+        <div class="ctrl-group"><div class="ctrl-label"><span>谐波数 N</span><span class="val-tag" id="frNVal">9</span></div><input type="range" id="frNSlider" min="1" max="99" step="2" value="9" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnFrPlay">▶ 动画 N：1 → 49</button><button class="btn btn-accent" id="btnFrSound">🔊 听谐波叠加</button></div></div>
+        <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">过冲 / 跳高（数值）</div><div class="m-val" id="frOver" style="color:var(--err);">-</div></div><div class="metric-card"><div class="m-title">理论 Gibbs 极限</div><div class="m-val" id="frTheory" style="color:var(--warn);">8.95%</div></div></div></div>
+        <div id="frStatus" class="status-box status-info"></div>
+        <div class="ctrl-group"><p class="note-text">• Gibbs 现象：跳变点附近部分和永远冲出约 8.95%×跳高，N 再大也不消失——收敛是逐点的，不是一致的；峰变窄但峰高不变。</p></div>
+      </div>
+    </div>
+
   </main>
 
+  <script src="core.js"></script>
+  <script src="part1.js"></script>
+  <script src="part2.js"></script>
+  <script src="part3.js"></script>
   <script>
-    // 0. 通用工具：安全数学表达式编译器 + 绘图辅助
-    const MATH_FUNCS = { sin:Math.sin, cos:Math.cos, tan:Math.tan, asin:Math.asin, acos:Math.acos, atan:Math.atan, sinh:Math.sinh, cosh:Math.cosh, tanh:Math.tanh, sqrt:Math.sqrt, cbrt:Math.cbrt, abs:Math.abs, exp:Math.exp, log:Math.log, ln:Math.log, log10:Math.log10, floor:Math.floor, ceil:Math.ceil, sign:Math.sign };
-    const MATH_CONSTS = { pi:Math.PI, e:Math.E };
-    function compileMathExpr(raw) {
-      if (!raw || !raw.trim()) throw new Error('请输入表达式');
-      const s = raw.trim().toLowerCase().replace(/（/g,'(').replace(/）/g,')').replace(/π/g,'pi').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
-      const rawT = []; let i = 0;
-      while (i < s.length) {
-        const ch = s[i]; if (/\s/.test(ch)) { i++; continue; }
-        if (/[0-9.]/.test(ch)) { let ns = ''; while (i < s.length && /[0-9.]/.test(s[i])) ns += s[i++]; const v = parseFloat(ns); if (isNaN(v)) throw new Error('无效数字:'+ns); rawT.push({type:'num',val:v}); continue; }
-        if (/[a-z]/.test(ch)) { let id = ''; while (i < s.length && /[a-z0-9]/.test(s[i])) id += s[i++]; rawT.push({type:'id',val:id}); continue; }
-        if ('+-*/^'.includes(ch)) { rawT.push({type:'op',val:ch}); i++; continue; }
-        if (ch==='(') { rawT.push({type:'lp',val:'('}); i++; continue; }
-        if (ch===')') { rawT.push({type:'rp',val:')'}); i++; continue; }
-        throw new Error(`不支持字符: "${ch}"`);
-      }
-      const tokens = [];
-      for (let k = 0; k < rawT.length; k++) {
-        const cur = rawT[k];
-        if (cur.type==='id' && !['x','t','n'].includes(cur.val) && !(cur.val in MATH_FUNCS) && !(cur.val in MATH_CONSTS)) throw new Error(`未识别符号: "${cur.val}"`);
-        if (tokens.length > 0) { const p = tokens[tokens.length-1]; if ((p.type==='num'||p.type==='rp'||(p.type==='id'&&!(p.val in MATH_FUNCS)))&&(cur.type==='num'||cur.type==='lp'||cur.type==='id')) tokens.push({type:'op',val:'*'}); }
-        tokens.push(cur);
-      }
-      let pos = 0; const peek = () => tokens[pos], eat = () => tokens[pos++];
-      function pExpr() { let l = pTerm(); while (peek()&&peek().type==='op'&&(peek().val==='+'||peek().val==='-')) { const op=eat().val, r=pTerm(), lf=l, rf=r; l = op==='+'?(v=>lf(v)+rf(v)):(v=>lf(v)-rf(v)); } return l; }
-      function pTerm() { let l = pUn(); while (peek()&&peek().type==='op'&&(peek().val==='*'||peek().val==='/')) { const op=eat().val, r=pUn(), lf=l, rf=r; l = op==='*'?(v=>lf(v)*rf(v)):(v=>lf(v)/rf(v)); } return l; }
-      function pUn() { if (peek()&&peek().type==='op'&&(peek().val==='+'||peek().val==='-')) { const op=eat().val, sub=pUn(); return op==='-'?(v=>-sub(v)):sub; } return pPow(); }
-      function pPow() { const b = pPrim(); if (peek()&&peek().type==='op'&&peek().val==='^') { eat(); const e=pUn(); return v=>Math.pow(b(v),e(v)); } return b; }
-      function pPrim() {
-        const t = peek(); if (!t) throw new Error('表达式不完整');
-        if (t.type==='num') { eat(); const v=t.val; return ()=>v; }
-        if (t.type==='lp') { eat(); const inn=pExpr(); if (!peek()||peek().type!=='rp') throw new Error('缺少 ")"'); eat(); return inn; }
-        if (t.type==='id') {
-          eat(); if (['x','t','n'].includes(t.val)) return v=>v;
-          if (t.val in MATH_CONSTS) { const c=MATH_CONSTS[t.val]; return ()=>c; }
-          if (t.val in MATH_FUNCS) { if (!peek()||peek().type!=='lp') throw new Error(`${t.val}需括号`); eat(); const a=pExpr(); if (!peek()||peek().type!=='rp') throw new Error('缺少")"'); eat(); const fn=MATH_FUNCS[t.val]; return v=>fn(a(v)); }
-        }
-        throw new Error(`语法错误: "${t.val}"`);
-      }
-      const fn = pExpr(); if (pos < tokens.length) throw new Error(`多余符号: "${tokens[pos].val}"`);
-      return x => { try { const y=fn(x); return (typeof y==='number'&&Number.isFinite(y))?y:NaN; } catch { return NaN; } };
-    }
-    function numDiff1(f, x, h = 1e-4) { return (f(x + h) - f(x - h)) / (2 * h); }
-    function numDiff2(f, x, h = 2e-3) { return (f(x + h) - 2 * f(x) + f(x - h)) / (h * h); }
-    function computeSafeYRange(f, xMin, xMax, minSpan = 2.0) {
-      const vals = []; for (let i = 0; i <= 280; i++) { const y = f(xMin + ((xMax - xMin) * i) / 280); if (Number.isFinite(y) && Math.abs(y) < 1e4) vals.push(y); }
-      if (vals.length < 5) return { range:[-3,3], empty:vals.length===0 };
-      vals.sort((a,b)=>a-b);
-      let yLo = Math.max(-30, vals[Math.floor(vals.length*0.03)]), yHi = Math.min(30, vals[Math.min(vals.length-1, Math.ceil(vals.length*0.97))]);
-      if (yHi - yLo < minSpan) { const m=(yLo+yHi)/2; yLo=m-minSpan/2; yHi=m+minSpan/2; }
-      const pad = (yHi - yLo) * 0.16; return { range:[Math.min(0,yLo-pad), Math.max(0,yHi+pad)], empty:false };
-    }
-    function strokeSafeCurve(ctx, f, xMin, xMax, yMin, yMax, toX, toY, color, width, steps = 400) {
-      ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width; let pen = false, prevY = NaN; const jump = (yMax - yMin) * 0.85;
-      for (let i = 0; i <= steps; i++) {
-        const x = xMin + ((xMax - xMin) * i) / steps, y = f(x);
-        if (!Number.isFinite(y) || y < yMin - jump || y > yMax + jump) { pen = false; prevY = NaN; continue; }
-        if (pen && Math.abs(y - prevY) > jump) pen = false;
-        const px = toX(x), py = toY(y); if (!pen) { ctx.moveTo(px, py); pen = true; } else ctx.lineTo(px, py); prevY = y;
-      }
-      ctx.stroke();
-    }
-    function setupCanvas(c) {
-      const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
-      if (c.width !== Math.round(w*dpr) || c.height !== Math.round(h*dpr)) { c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
-      const ctx = c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return { ctx, w, h };
-    }
-    // 刻度取整齐的步长（1 / 2 / 2.5 / 5 × 10^k），标签按步长保留足够的小数位（原先一律只留一位，0.25 会被显示成 0.3）
-    function niceStep(s){ const e=Math.floor(Math.log10(s)), b=s/Math.pow(10,e); return (b>=5?5:b>=2.5?2.5:b>=2?2:1)*Math.pow(10,e); }
-    function fmtTick(v, step){ let d=0; while(d<6&&Math.abs(Math.round(step*Math.pow(10,d))-step)>1e-9*step) d++; return String(Number(v.toFixed(d))); }
-    function drawAxesGrid(ctx, w, h, pad, xMin, xMax, yMin, yMax, stepX = 1, stepY = 1) {
-      stepX = niceStep(stepX); stepY = niceStep(stepY);
-      const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
-      const toX = x => pad.l + ((x - xMin)/(xMax - xMin))*plotW, toY = y => pad.t + (1 - (y - yMin)/(yMax - yMin))*plotH;
-      ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
-      for (let gx = Math.ceil(xMin/stepX)*stepX; gx <= xMax; gx += stepX) { ctx.beginPath(); ctx.moveTo(toX(gx),pad.t); ctx.lineTo(toX(gx),h-pad.b); ctx.stroke(); }
-      for (let gy = Math.ceil(yMin/stepY)*stepY; gy <= yMax; gy += stepY) { ctx.beginPath(); ctx.moveTo(pad.l,toY(gy)); ctx.lineTo(w-pad.r,toY(gy)); ctx.stroke(); }
-      const axisY = Math.min(Math.max(toY(0),pad.t),h-pad.b), axisX = Math.min(Math.max(toX(0),pad.l),w-pad.r);
-      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pad.l,axisY); ctx.lineTo(w-pad.r,axisY); ctx.moveTo(axisX,pad.t); ctx.lineTo(axisX,h-pad.b); ctx.stroke();
-      ctx.fillStyle = '#475569'; ctx.font = '11px Consolas,sans-serif'; ctx.textAlign = 'center';
-      for (let gx = Math.ceil(xMin/stepX)*stepX; gx <= xMax+1e-6; gx += stepX) { if (Math.abs(gx)<1e-6&&axisX>pad.l+15) continue; ctx.fillText(fmtTick(gx, stepX), toX(gx), axisY+15); }
-      ctx.textAlign = 'right';
-      for (let gy = Math.ceil(yMin/stepY)*stepY; gy <= yMax+1e-6; gy += stepY) { if (Math.abs(gy)<1e-6) continue; ctx.fillText(fmtTick(gy, stepY), axisX-7, toY(gy)+4); }
-      return { toX, toY, axisX, axisY, plotW, plotH };
-    }
-    function bindModeTabs(tabId, presetId, customId, cb) {
-      const tabs = document.querySelectorAll(`#${tabId} .mode-tab`);
-      tabs.forEach(tab => tab.addEventListener('click', () => {
-        tabs.forEach(t=>t.classList.remove('active')); tab.classList.add('active'); const m = tab.dataset.mode;
-        document.getElementById(presetId).style.display = m==='preset'?'block':'none';
-        document.getElementById(customId).style.display = m==='custom'?'block':'none'; cb(m);
-      }));
-    }
-    function buildIntegralTable(f, xMin, xMax, N = 800) {
-      const dx = (xMax - xMin)/N, xs = new Float64Array(N+1), ys = new Float64Array(N+1), F0 = new Float64Array(N+1); let hasNaN = false;
-      for (let i = 0; i <= N; i++) {
-        xs[i] = xMin + i*dx; let y = f(xs[i]); if (!Number.isFinite(y)) { y = NaN; hasNaN = true; } ys[i] = y;
-        F0[i] = i===0 ? 0 : F0[i-1] + ((Number.isFinite(ys[i-1])&&Number.isFinite(y)) ? 0.5*(ys[i-1]+y)*dx : 0);
-      }
-      return { xs, ys, F0, hasNaN, evalF: x => { const pos=(Math.max(xMin,Math.min(xMax,x))-xMin)/dx, idx=Math.min(N-1,Math.floor(pos)), f0=pos-idx; return F0[idx]*(1-f0)+F0[idx+1]*f0; } };
-    }
-
-    // 目录与导航
-    const TOPICS = [
-      { id:'seq', name:'1、数列极限', formula:'\\lim_{n \\to \\infty} a_n = A \\iff \\forall \\varepsilon > 0,\\ \\exists N,\\ n > N \\implies |a_n - A| < \\varepsilon' },
-      { id:'limit', name:'2、函数在一点处的极限', formula:'\\lim_{x \\to x_0} f(x) = A \\iff \\forall \\varepsilon > 0,\\ \\exists \\delta > 0,\\ 0 < |x - x_0| < \\delta \\implies |f(x) - A| < \\varepsilon' },
-      { id:'cont', name:'3、连续函数', formula:'\\lim_{\\Delta x \\to 0} [f(x_0 + \\Delta x) - f(x_0)] = 0' },
-      { id:'discont', name:'4、函数间断点类型的判断', formula:'\\text{第一类（左右极限均存在）：可去、跳跃} \\quad | \\quad \\text{第二类：无穷、震荡}' },
-      { id:'lim1', name:'5、第一重要极限公式', formula:'\\sin x < x < \\tan x \\implies \\cos x < \\frac{\\sin x}{x} < 1 \\implies \\lim_{x \\to 0} \\frac{\\sin x}{x} = 1' },
-      { id:'lim2', name:'6、第二重要极限公式', formula:'\\lim_{n \\to \\infty} \\left(1 + \\frac{1}{n}\\right)^n = e \\approx 2.7182818\\cdots' },
-      { id:'zero', name:'7、零点存在定理', formula:'f \\in C[a, b],\\ f(a) \\cdot f(b) < 0 \\implies \\exists \\xi \\in (a, b),\\ f(\\xi) = 0' },
-      { id:'deriv', name:'8、导数的概念', formula:'f\'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}' },
-      { id:'lhopital', name:'9、洛必达法则', formula:'\\lim_{x \\to x_0} \\frac{f(x)}{g(x)} = \\lim_{x \\to x_0} \\frac{f\'(x)}{g\'(x)} \\quad (\\text{0/0 型切线斜率比})' },
-      { id:'rolle', name:'10、罗尔中值定理', formula:'f \\in C[a,b] \\cap D(a,b),\\ f(a)=f(b) \\implies \\exists \\xi \\in (a,b),\\ f\'(\\xi) = 0' },
-      { id:'lagrange', name:'11、拉格朗日中值定理', formula:'f\'(\\xi) = \\frac{f(b) - f(a)}{b - a} \\quad (\\text{存在与弦 } AB \\text{ 平行的切线})' },
-      { id:'extrema', name:'12、函数的极值', formula:'f\'(x_0)=0 \\text{ 且 } f\'(x) \\text{ 在 } x_0 \\text{ 两侧变号} \\implies x_0 \\text{ 为极值点}' },
-      { id:'concavity', name:'13、函数曲线的凹凸性', formula:'f\'\'(x) > 0 \\text{ (U形, 弦在上方)} \\quad | \\quad f\'\'(x) < 0 \\text{ (∩形, 弦在下方)}' },
-      { id:'curvature', name:'14、曲率', formula:'\\kappa = \\frac{|y\'\'|}{(1 + y\'^2)^{3/2}}, \\qquad R = \\frac{1}{\\kappa}' },
-      { id:'indef', name:'15、不定积分的概念', formula:'\\int f(x)\\,dx = F(x) + C \\quad (\\text{斜率场相同的平行曲线族})' },
-      { id:'defint', name:'16、定积分的概念', formula:'\\int_a^b f(x)\\,dx = \\lim_{\\lambda \\to 0} \\sum_{i=1}^n f(\\xi_i)\\Delta x_i' },
-      { id:'ftc', name:'17、变上限积分及其导数', formula:'\\Phi(x) = \\int_a^x f(t)\\,dt \\implies \\Phi\'(x) = f(x) \\approx \\frac{\\Delta S}{\\Delta x}' },
-      { id:'nl', name:'18、牛顿-莱布尼茨公式', formula:'\\int_a^b f(x)\\,dx = [F(b)+C] - [F(a)+C] = F(b) - F(a)' },
-      { id:'vol3d', name:'19、定积分的应用之旋转体的体积', formula:'V = \\pi \\int_a^b [f(x)]^2\\,dx' },
-      { id:'improper', name:'20、反常积分', formula:'\\int_1^{+\\infty} \\frac{1}{x^p}\\,dx \\ (p>1 \\text{ 收敛}) \\quad | \\quad \\text{托里拆利小号: } V=\\pi,\\ S=+\\infty' }
-    ];
-    let activeModule = 'seq';
-    const DRAW_MAP = {
-      seq:()=>drawSeq(), limit:()=>drawLimit(), cont:()=>drawCont(), discont:()=>drawDiscont(), lim1:()=>drawLim1(),
-      lim2:()=>drawLim2(), zero:()=>drawZero(), deriv:()=>drawDeriv(), lhopital:()=>drawLhop(), rolle:()=>drawRolle(),
-      lagrange:()=>drawLag(), extrema:()=>drawExtrema(), concavity:()=>drawConc(), curvature:()=>drawCurv(), indef:()=>drawIndef(),
-      defint:()=>drawDefint(), ftc:()=>drawFTC(), nl:()=>drawNL(), vol3d:()=>resizeThree(), improper:()=>updateImpView()
-    };
-    function renderFormula(l) { const el = document.getElementById('moduleFormula'); if (window.katex) katex.render(l, el, { throwOnError:false, strict:false }); else el.textContent = l; }
-    // 顶栏公式：第 1、2 题切到“否命题”时换成否定形式
-    function refreshFormula(){ if(activeModule==='seq'&&seqClaim==='neg') return renderFormula(SEQ_TOP_NEG); if(activeModule==='limit'&&limClaim==='neg') return renderFormula(LIM_TOP_NEG); const t=TOPICS.find(t=>t.id===activeModule); if(t) renderFormula(t.formula); }
-    function buildSidebar() {
-      const list = document.getElementById('topicList'); list.innerHTML = '';
-      TOPICS.forEach(t => {
-        const d = document.createElement('div'); d.className = `topic-item ${t.id===activeModule?'active':''}`;
-        d.innerHTML = `<span>${t.name}</span><span class="badge">就绪</span>`;
-        d.onclick = () => { activeModule = t.id; document.getElementById('moduleTitle').textContent = t.name; refreshFormula(); document.querySelectorAll('.module-view').forEach(v=>v.classList.remove('active')); document.getElementById('view-'+t.id).classList.add('active'); buildSidebar(); setTimeout(()=>DRAW_MAP[t.id](), 30); };
-        list.appendChild(d);
-      });
-    }
-    // 1. 数列极限
-    const SEQ_NMAX = 150, SEQ_NCAP = 120;
-    const SEQ_PRESETS = {
-      alt:{f:n=>1+Math.pow(-1,n)/n,A:1,yMin:-0.2,yMax:2.2},
-      mono:{f:n=>2*n/(n+1),A:2,yMin:0.5,yMax:2.6},
-      osc:{f:n=>1+Math.sin(n)/Math.pow(n,0.7),A:1,yMin:-0.2,yMax:2.2},
-      div:{f:n=>Math.pow(-1,n),A:0,yMin:-1.6,yMax:1.6,neg:true},
-      wrong0:{f:n=>n/(n+1),A:0,yMin:-0.4,yMax:1.4,neg:true},
-      wrong1:{f:n=>2*n/(n+1),A:1,yMin:0.2,yMax:2.4,neg:true}
-    };
-    let seqMode='preset', seqCustom={f:n=>1+Math.pow(-1,n)/n,A:1,yMin:-0.5,yMax:2.5}, seqClaim='pos', seqAnimId=null;
-    const getSeq = () => seqMode==='preset'?SEQ_PRESETS[document.getElementById('seqPreset').value]:seqCustom;
-    const SEQ_TEX_POS='\\textcolor{#2563eb}{\\forall\\varepsilon>0},\\ \\textcolor{#059669}{\\exists N},\\ n>N \\Rightarrow |a_n-A|<\\varepsilon';
-    const SEQ_TEX_NEG='\\textcolor{#059669}{\\exists\\,\\varepsilon_0>0},\\ \\textcolor{#2563eb}{\\forall N},\\ \\textcolor{#dc2626}{\\exists\\,n>N}:\\ |a_n-A|\\ge\\varepsilon_0';
-    const SEQ_TOP_NEG='\\lim_{n \\to \\infty} a_n \\ne A \\iff \\exists\\,\\varepsilon_0 > 0,\\ \\forall N,\\ \\exists\\,n > N:\\ |a_n - A| \\ge \\varepsilon_0';
-    function renderClaim(elId, tex){ const el=document.getElementById(elId); if(window.katex) katex.render(tex, el, { throwOnError:false, strict:false, displayMode:true }); else el.textContent=tex; }
-    // n > N 中第一个落在带外的项。只在画出来的 SEQ_NMAX 项里做数值检验，找不到返回 0
-    function seqFirstBad(p, N, eps) { for (let n=N+1;n<=SEQ_NMAX;n++){ const y=p.f(n); if(!Number.isFinite(y)||Math.abs(y-p.A)>=eps) return n; } return 0; }
-    function applyCustomSeq() { const e=document.getElementById('seqErrMsg'); e.style.display='none'; try { const fn=compileMathExpr(document.getElementById('seqExprInput').value), A=parseFloat(document.getElementById('seqAInput').value); if (!Number.isFinite(A)) throw new Error('A无效'); let y0=A-1.2,y1=A+1.2; for(let n=1;n<=SEQ_NMAX;n++){const y=fn(n);if(Number.isFinite(y)&&Math.abs(y)<30){y0=Math.min(y0,y-0.3);y1=Math.max(y1,y+0.3);}} seqCustom={f:fn,A,yMin:y0,yMax:y1}; drawSeq(); } catch(err){ e.textContent='❌ '+err.message; e.style.display='block'; } }
-    function drawSeq() {
-      const c=document.getElementById('canvasSeq'); if (!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), p=getSeq(), neg=seqClaim==='neg';
-      const eps=parseFloat(document.getElementById('seqEpsSlider').value), N=parseInt(document.getElementById('seqNSlider').value,10);
-      document.getElementById('seqEpsVal').textContent=eps.toFixed(2); document.getElementById('seqNVal').textContent=N;
-      ctx.clearRect(0,0,w,h); const pad={l:50,r:24,t:28,b:40};
-      const {toX,toY,plotW}=drawAxesGrid(ctx,w,h,pad,0,SEQ_NMAX,p.yMin,p.yMax,10,0.5);
-      const rDot=Math.max(1.7,Math.min(4,plotW/SEQ_NMAX*0.38)), yT=toY(p.A+eps), yB=toY(p.A-eps);
-      ctx.fillStyle='rgba(16,185,129,0.14)'; ctx.fillRect(pad.l,yT,plotW,yB-yT);
-      ctx.strokeStyle='#10b981'; ctx.lineWidth=1.6; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(pad.l,yT); ctx.lineTo(w-pad.r,yT); ctx.moveTo(pad.l,yB); ctx.lineTo(w-pad.r,yB); ctx.stroke();
-      ctx.strokeStyle='#2563eb'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(toX(N),pad.t); ctx.lineTo(toX(N),h-pad.b); ctx.stroke(); ctx.setLineDash([]);
-      const bad=seqFirstBad(p,N,eps);
-      for(let n=1;n<=SEQ_NMAX;n++){ const y=p.f(n); if(!Number.isFinite(y)) continue; ctx.beginPath(); ctx.arc(toX(n),toY(y),n>N?rDot:rDot*0.8,0,Math.PI*2); ctx.fillStyle=n<=N?'#94a3b8':(Math.abs(y-p.A)<eps?'#2563eb':'#dc2626'); ctx.fill(); }
-      if(neg&&bad){ const by=toY(p.f(bad)), lx=Math.max(pad.l+36,Math.min(w-pad.r-36,toX(bad)));
-        ctx.beginPath(); ctx.arc(toX(bad),by,rDot+5,0,Math.PI*2); ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.4; ctx.stroke();
-        ctx.fillStyle='#dc2626'; ctx.font='bold 13px Consolas,sans-serif'; ctx.textAlign='center'; ctx.fillText(`n* = ${bad}`,lx,by<pad.t+42?by+rDot+28:by-rDot-13); }
-      const st=document.getElementById('seqStatus'), wit=document.getElementById('seqWitBox');
-      if(!neg){
-        wit.style.display='none';
-        if(bad){ st.className='status-box status-danger';
-          st.innerHTML = N<SEQ_NCAP ? `❌ <strong>n = ${bad} 落在带外（红点）</strong>，请增大 N。`
-            : `❌ <strong>N 已到 ${SEQ_NCAP}，n = ${bad} 仍落在带外。</strong>如果每换一个 N 都有这样的点，说明 aₙ 不以 A 为极限——切到「否命题」看看。`; }
-        else { st.className='status-box status-success'; st.innerHTML=`✅ <strong>达标！</strong>n &gt; ${N} 的点列全部落入绿色误差带（数值检验到 n = ${SEQ_NMAX}）。`; }
-      } else {
-        const rows=[1,2,5,10,20,50,80,100,SEQ_NCAP].map(k=>({N:k,b:seqFirstBad(p,k,eps)}));
-        wit.style.display='block';
-        wit.innerHTML=`<div class="ctrl-label" style="margin-bottom:5px;"><span>逐个检验：每个 N 后面都找得到逃逸点吗</span></div><table class="wit-table"><tr><th>N</th><th>逃逸点 n*</th><th>|aₙ* − A|</th></tr>`+rows.map(r=>`<tr class="${r.N===N?'cur':''}"><td>${r.N}</td><td class="${r.b?'bad':'none'}">${r.b?('n = '+r.b):'没有'}</td><td class="${r.b?'bad':'none'}">${r.b?Math.abs(p.f(r.b)-p.A).toFixed(3):'—'}</td></tr>`).join('')+`</table><p class="note-text" style="margin-top:5px;">数值检验范围 n ≤ ${SEQ_NMAX}，用来帮助理解；严格证明见讲义。</p>`;
-        const all=rows.every(r=>r.b>0);
-        if(bad){ st.className='status-box status-danger';
-          st.innerHTML=`🔴 <strong>N = ${N} 时找到逃逸点 n* = ${bad}</strong>：|a<sub>n*</sub> − A| = ${Math.abs(p.f(bad)-p.A).toFixed(3)} ≥ ε₀ = ${eps.toFixed(2)}。`+(all?`表里每个 N 都找得到 → 对任意 N 都有 n &gt; N 落在带外 → <strong>aₙ 不以 A 为极限</strong>。`:`但并不是每个 N 都找得到，还不足以否定。`); }
-        else { st.className='status-box status-warn';
-          st.innerHTML=`🟡 <strong>N = ${N} 之后找不到逃逸点</strong>：「任意 N」被打破，ε₀ = ${eps.toFixed(2)} 不能用来否定。若每个 ε₀ 都如此，则 aₙ → A。`; }
-      }
-    }
-    function stopSeqAnim(){ if(seqAnimId){ cancelAnimationFrame(seqAnimId); seqAnimId=null; } document.getElementById('btnSeqNegPlay').textContent='▶ 演示：N 增大，逃逸点仍在'; }
-    function applySeqClaim() {
-      const neg=seqClaim==='neg';
-      document.querySelectorAll('#seqClaimTabs .mode-tab').forEach(t=>t.classList.toggle('active',t.dataset.claim===seqClaim));
-      document.getElementById('seqBtnPos').style.display=neg?'none':'block'; document.getElementById('seqBtnNeg').style.display=neg?'block':'none';
-      document.getElementById('seqEpsLabel').textContent=neg?'反例精度 ε₀':'精度 ε'; document.getElementById('seqNLabel').textContent=neg?'对手给出的 N':'门槛 N';
-      document.getElementById('seqClaimNote').innerHTML=neg
-        ? '角色互换：你先定一个 <strong>ε₀</strong>（绿），对手任意给 <strong>N</strong>（蓝），你指出 <strong>n &gt; N</strong> 的逃逸点（红圈）。<strong>每个 N</strong> 都指得出，才能否定。'
-        : '对手出 <strong>ε</strong>（蓝），你找 <strong>N</strong>（绿）：让 n &gt; N 的点全部落入绿色带。<strong>每个 ε</strong> 都做得到，才是 aₙ → A。';
-      renderClaim('seqClaimBox', neg?SEQ_TEX_NEG:SEQ_TEX_POS);
-      if(neg&&seqMode==='preset'&&!SEQ_PRESETS[document.getElementById('seqPreset').value].neg) document.getElementById('seqPreset').value='div';
-      stopSeqAnim(); drawSeq(); refreshFormula();
-    }
-    document.querySelectorAll('#seqClaimTabs .mode-tab').forEach(tab=>tab.addEventListener('click',()=>{ if(seqClaim===tab.dataset.claim)return; seqClaim=tab.dataset.claim; applySeqClaim(); }));
-    bindModeTabs('seqModeTabs','seqPresetBox','seqCustomBox',m=>{seqMode=m; if(m==='custom')applyCustomSeq(); else drawSeq();});
-    document.getElementById('seqPreset').addEventListener('change',drawSeq); document.getElementById('btnSeqApply').addEventListener('click',applyCustomSeq);
-    document.getElementById('seqEpsSlider').addEventListener('input',drawSeq);
-    document.getElementById('seqNSlider').addEventListener('input',()=>{if(seqAnimId)stopSeqAnim();drawSeq();});
-    document.getElementById('btnSeqAutoN').addEventListener('click',()=>{ const p=getSeq(),eps=parseFloat(document.getElementById('seqEpsSlider').value), sl=document.getElementById('seqNSlider'); let fN=0; for(let N=1;N<=SEQ_NCAP;N++){ if(!seqFirstBad(p,N,eps)){fN=N;break;} } if(fN){ sl.value=fN; drawSeq(); } else { sl.value=SEQ_NCAP; drawSeq(); const st=document.getElementById('seqStatus'); st.className='status-box status-warn'; st.innerHTML=`⚠️ <strong>N = 1…${SEQ_NCAP}，每一个后面都有越界点。</strong>这提示 aₙ 不以 A 为极限——切到「否命题」看个究竟。`; } });
-    document.getElementById('btnSeqChallenge').addEventListener('click',()=>{ document.getElementById('seqEpsSlider').value=(0.08+Math.random()*0.22).toFixed(2); document.getElementById('seqNSlider').value=2; drawSeq(); });
-    document.getElementById('btnSeqNegPlay').addEventListener('click',()=>{
-      if(seqAnimId){ stopSeqAnim(); return; }
-      const sl=document.getElementById('seqNSlider'), btn=document.getElementById('btnSeqNegPlay'); sl.value=1; drawSeq(); btn.textContent='⏸ 暂停'; let lt=0;
-      const step=t=>{ if(t-lt>70){ lt=t; const v=parseInt(sl.value,10)+1; if(v>=SEQ_NCAP){ stopSeqAnim(); return; } sl.value=v; drawSeq(); } seqAnimId=requestAnimationFrame(step); };
-      seqAnimId=requestAnimationFrame(step);
-    });
-    document.getElementById('btnSeqNegRand').addEventListener('click',()=>{ stopSeqAnim(); document.getElementById('seqNSlider').value=1+Math.floor(Math.random()*SEQ_NCAP); drawSeq(); });
-    applySeqClaim();
-
-    // 2. 函数极限
-    const LIM_DMAX = 1.5, LIM_DMIN = 0.002;
-    // δ 滑块是对数刻度：拖到最左能压到 0.002，“无论 δ 多小”才看得出来
-    const sliderToDelta = t => LIM_DMAX*Math.pow(LIM_DMIN/LIM_DMAX, t/100), deltaToSlider = d => 100*Math.log(d/LIM_DMAX)/Math.log(LIM_DMIN/LIM_DMAX);
-    const fmtDelta = d => String(Number(d.toPrecision(3)));
-    const fmtGap = v => v < 1e4 ? String(Number(v.toPrecision(3))) : v.toExponential(1).replace('e+','×10<sup>').replace('e-','×10<sup>−')+'</sup>';
-    const LIM_PRESETS = {
-      hole:{x0:2,A:4,hasHole:true,pointY:null,ends:[4,4],f:x=>Math.abs(x-2)<1e-9?NaN:(x*x-4)/(x-2),xMin:-0.5,xMax:4.5,yMin:0,yMax:7},
-      quad:{x0:2,A:2,hasHole:false,pointY:2,f:x=>0.5*x*x,xMin:-0.5,xMax:4.2,yMin:-0.5,yMax:6.5},
-      sin:{x0:0,A:2,hasHole:true,pointY:null,ends:[2,2],f:x=>Math.abs(x)<1e-9?NaN:Math.sin(2*x)/x,xMin:-2.4,xMax:2.4,yMin:-1,yMax:3.8},
-      jumpval:{x0:1,A:2,hasHole:true,pointY:3.5,ends:[2,2],f:x=>Math.abs(x-1)<1e-9?3.5:x+1,xMin:-1,xMax:3.5,yMin:0,yMax:5},
-      osc:{x0:0,A:0,hasHole:true,pointY:null,ends:null,neg:true,wild:true,f:x=>Math.abs(x)<1e-9?NaN:Math.sin(1/x),xMin:-2.4,xMax:2.4,yMin:-1.6,yMax:1.6},
-      sgn:{x0:0,A:1,hasHole:true,pointY:null,ends:[-1,1],neg:true,f:x=>x<0?-1:1,xMin:-2.4,xMax:2.4,yMin:-1.6,yMax:1.6},
-      blow:{x0:0,A:0,hasHole:true,pointY:null,ends:null,neg:true,f:x=>Math.abs(x)<1e-9?NaN:1/(x*x),xMin:-2.4,xMax:2.4,yMin:-0.6,yMax:6}
-    };
-    let limDelta = sliderToDelta(parseFloat(document.getElementById('deltaSlider').value));
-    let limMode='preset', limCustom={x0:0,A:3,hasHole:true,pointY:null,ends:null,hollow:true,neg:false,wild:false,f:x=>Math.sin(3*x)/x,xMin:-2.4,xMax:2.4,yMin:-1.5,yMax:4.8}, limClaim='pos', limAnimId=null;
-    const getLim = () => limMode==='preset'?LIM_PRESETS[document.getElementById('limPreset').value]:limCustom;
-    const LIM_TEX_POS='\\textcolor{#2563eb}{\\forall\\varepsilon>0},\\ \\textcolor{#059669}{\\exists\\delta>0},\\ 0<|x-x_0|<\\delta \\Rightarrow |f(x)-A|<\\varepsilon';
-    const LIM_TEX_NEG='\\textcolor{#059669}{\\exists\\,\\varepsilon_0>0},\\ \\textcolor{#2563eb}{\\forall\\delta>0},\\ \\textcolor{#dc2626}{\\exists\\,x:\\ 0<|x-x_0|<\\delta},\\ |f(x)-A|\\ge\\varepsilon_0';
-    const LIM_TOP_NEG='\\lim_{x \\to x_0} f(x) \\ne A \\iff \\exists\\,\\varepsilon_0 > 0,\\ \\forall \\delta > 0,\\ \\exists\\,x:\\ 0 < |x - x_0| < \\delta,\\ |f(x) - A| \\ge \\varepsilon_0';
-    // 预设里“x₀ 处无定义”用半径 1e-9 的小圈实现（δ 最小时抽样点离 x₀ 也有 1e-6，不会误落进去）。
-    // 去心邻域 0<|x-x₀|<δ 里离 x₀ 最近、且落在带外的点；整个邻域都在带内则返回 NaN。两侧各取 1000 个内点（端点 x₀±δ 不属于去心邻域，不取）
-    function limFindBad(p, delta, eps) { for(let k=1;k<=1000;k++){ for(const s of [1,-1]){ const x=p.x0+s*(k-0.5)*delta/1000, y=p.f(x); if(!Number.isFinite(y)||Math.abs(y-p.A)>=eps) return x; } } return NaN; }
-    function setLimDelta(d){ limDelta=Math.max(LIM_DMIN,Math.min(LIM_DMAX,d)); document.getElementById('deltaSlider').value=deltaToSlider(limDelta).toFixed(1); }
-    function drawTarget(ctx,x,y){ ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.strokeStyle='#0f172a';ctx.lineWidth=2;ctx.stroke(); ctx.beginPath();ctx.arc(x,y,2.4,0,Math.PI*2);ctx.fillStyle='#0f172a';ctx.fill(); ctx.font='bold 12px sans-serif';ctx.textAlign='left';ctx.fillText('(x₀, A)',x+13,y+4); }
-    function applyCustomLimit(probe=false) {
-      const e=document.getElementById('limErrMsg'), wn=document.getElementById('limWarnMsg'); e.style.display='none'; wn.style.display='none';
-      try {
-        const fn=compileMathExpr(document.getElementById('limExprInput').value), x0=parseFloat(document.getElementById('limX0Input').value); if(!Number.isFinite(x0)) throw new Error('x₀无效');
-        const yL=fn(x0-1e-5), yR=fn(x0+1e-5), y0=fn(x0);
-        if(probe){ if(!Number.isFinite(yL)||!Number.isFinite(yR)){wn.textContent='⚠️ 邻域存在无穷';wn.style.display='block';return;} if(Math.abs(yL-yR)>0.05){wn.textContent='⚠️ 左右极限不等，极限可能不存在';wn.style.display='block';} document.getElementById('limAInput').value=((yL+yR)/2).toFixed(3); }
-        const A=parseFloat(document.getElementById('limAInput').value); if(!Number.isFinite(A)) throw new Error('A无效');
-        const xMin=x0-2.4, xMax=x0+2.4, {range,empty}=computeSafeYRange(fn,xMin,xMax,2.4); if(empty) throw new Error('无实数定义');
-        // wild：在 x₀ 附近振荡得很厉害（如 sin(1/x)），画曲线时在 x₀ 附近加密采样
-        const wild=[1e-2,1e-3,1e-4].some(hh=>{const a=fn(x0+hh),b=fn(x0+2*hh);return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)>0.4;});
-        limCustom={x0,A,f:fn,hasHole:!Number.isFinite(y0),pointY:Number.isFinite(y0)?y0:null,xMin,xMax,yMin:Math.min(range[0],A-1.8),yMax:Math.max(range[1],A+1.8),ends:null,hollow:Number.isFinite(yL)&&Number.isFinite(yR)&&Math.abs(yL-A)<0.05&&Math.abs(yR-A)<0.05,neg:false,wild}; drawLimit();
-      } catch(err){ e.textContent='❌ '+err.message; e.style.display='block'; }
-    }
-    function drawWitness(ctx,p,toX,toY,pad,w,h,badX) {
-      const yv=p.f(badX), fin=Number.isFinite(yv), bx=toX(badX);
-      const inside=fin&&yv>=p.yMin&&yv<=p.yMax, up=fin&&yv>p.yMax, by=inside?toY(yv):(up?pad.t+9:h-pad.b-9);
-      ctx.beginPath();ctx.arc(bx,by,7.5,0,Math.PI*2);ctx.strokeStyle='#dc2626';ctx.lineWidth=2.6;ctx.stroke();
-      if(!inside){ ctx.beginPath();ctx.moveTo(bx,by+(up?-13:13));ctx.lineTo(bx-6,by+(up?-3:3));ctx.lineTo(bx+6,by+(up?-3:3));ctx.closePath();ctx.fillStyle='#dc2626';ctx.fill(); }
-      const lx=pad.l+14, ly=pad.t+54, label=`逃逸点 x* = ${String(Number(badX.toPrecision(3)))}`; ctx.font='bold 14px Consolas,sans-serif'; const lxs=lx+ctx.measureText(label).width+7, dxl=bx-lxs, dyl=by-(ly-5), dll=Math.hypot(dxl,dyl)||1, er=9;
-      ctx.strokeStyle='#dc2626'; ctx.lineWidth=1.4; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(lxs,ly-5); ctx.lineTo(bx-dxl/dll*er,by-dyl/dll*er); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#dc2626'; ctx.textAlign='left'; ctx.fillText(label,lx,ly);
-    }
-    // 显微镜：δ 很小时主图上的蓝带只有一两个像素宽，这里把去心邻域放大到整框来看
-    function drawMicroscope(ctx,w,h,pad,p,delta,eps,badX,ok) {
-      const iw=Math.min(440,Math.max(280,w*0.36)), ih=Math.round(iw*0.5), x0=w-pad.r-iw-12, y0=pad.t+12, hx=1.3*delta, xL=p.x0-hx, xR=p.x0+hx, NS=1600;
-      const ys=new Float64Array(NS+1); let fLo=Infinity,fHi=-Infinity;
-      for(let i=0;i<=NS;i++){ const x=xL+(2*hx*i)/NS, y=Math.abs(x-p.x0)<1e-12?NaN:p.f(x); ys[i]=y; if(Number.isFinite(y)){ if(y<fLo)fLo=y; if(y>fHi)fHi=y; } }
-      let yLo=Math.min(p.A-1.35*eps,fLo), yHi=Math.max(p.A+1.35*eps,fHi);
-      if(yHi-yLo>9*eps){ yLo=Math.max(yLo,p.A-4.5*eps); yHi=Math.min(yHi,p.A+4.5*eps); }
-      { const sp=yHi-yLo; yLo-=0.12*sp; yHi+=0.12*sp; } // 上下留白，免得贴边的曲线和逃逸点被裁掉
-      const px=x0+8, py=y0+26, pw=iw-16, ph=ih-34, ix=v=>px+((v-xL)/(xR-xL))*pw, iy=v=>py+(1-(v-yLo)/(yHi-yLo))*ph;
-      ctx.save(); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.rect(x0,y0,iw,ih); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.rect(px,py,pw,ph); ctx.clip();
-      ctx.fillStyle='rgba(16,185,129,0.16)'; ctx.fillRect(px,iy(p.A+eps),pw,iy(p.A-eps)-iy(p.A+eps));
-      ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1; if(yLo<=0&&yHi>=0){ctx.beginPath();ctx.moveTo(px,iy(0));ctx.lineTo(px+pw,iy(0));ctx.stroke();} if(xL<=0&&xR>=0){ctx.beginPath();ctx.moveTo(ix(0),py);ctx.lineTo(ix(0),py+ph);ctx.stroke();}
-      ctx.strokeStyle='#10b981'; ctx.lineWidth=1.4; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(px,iy(p.A+eps));ctx.lineTo(px+pw,iy(p.A+eps)); ctx.moveTo(px,iy(p.A-eps));ctx.lineTo(px+pw,iy(p.A-eps)); ctx.stroke();
-      ctx.strokeStyle='#dc2626'; ctx.beginPath(); ctx.moveTo(ix(p.x0),py); ctx.lineTo(ix(p.x0),py+ph); ctx.stroke(); ctx.setLineDash([]);
-      const jump=(yHi-yLo)*0.85; ctx.strokeStyle='#2563eb'; ctx.lineWidth=2; ctx.beginPath(); let pen=false;
-      for(let i=0;i<NS;i++){ const a=ys[i], b=ys[i+1], xa=xL+(2*hx*i)/NS, xb=xL+(2*hx*(i+1))/NS;
-        if((xa<p.x0&&xb>p.x0)&&p.hasHole){pen=false;continue;}
-        if(!Number.isFinite(a)||!Number.isFinite(b)||a<yLo-jump||a>yHi+jump||b<yLo-jump||b>yHi+jump||Math.abs(b-a)>jump){pen=false;continue;}
-        if(!pen){ ctx.moveTo(ix(xa),iy(a)); pen=true; } else ctx.lineTo(ix(xa),iy(a)); ctx.lineTo(ix(xb),iy(b)); }
-      ctx.stroke();
-      if(!ok){ const yv=p.f(badX); const inR=Number.isFinite(yv)&&yv>=yLo&&yv<=yHi, wy=inR?iy(yv):(yv>yHi?py+8:py+ph-8), wUp=!inR&&yv>yHi;
-        ctx.beginPath();ctx.arc(ix(badX),wy,5.5,0,Math.PI*2);ctx.fillStyle='#dc2626';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
-        if(!inR){ ctx.beginPath();ctx.moveTo(ix(badX),wy+(wUp?-9:9));ctx.lineTo(ix(badX)-5,wy+(wUp?-1:1));ctx.lineTo(ix(badX)+5,wy+(wUp?-1:1));ctx.closePath();ctx.fillStyle='#dc2626';ctx.fill(); } }
-      if(p.A>=yLo&&p.A<=yHi){ ctx.beginPath();ctx.arc(ix(p.x0),iy(p.A),5,0,Math.PI*2);ctx.strokeStyle='#0f172a';ctx.lineWidth=1.8;ctx.stroke(); }
-      ctx.restore();
-      ctx.fillStyle='#0f172a'; ctx.font='bold 12px sans-serif'; ctx.textAlign='left'; ctx.fillText(`显微镜：把去心邻域 0 < |x − x₀| < ${fmtDelta(delta)} 放大到整框`,x0+10,y0+17);
-    }
-    function drawLimit() {
-      const c=document.getElementById('canvasLimit'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), p=getLim(), neg=limClaim==='neg';
-      const eps=parseFloat(document.getElementById('epsSlider').value), delta=limDelta;
-      document.getElementById('epsVal').textContent=eps.toFixed(2); document.getElementById('deltaVal').textContent=fmtDelta(delta);
-      ctx.clearRect(0,0,w,h); const pad={l:52,r:28,t:28,b:44}, {toX,toY,plotW,plotH}=drawAxesGrid(ctx,w,h,pad,p.xMin,p.xMax,p.yMin,p.yMax,1,1);
-      const badX=limFindBad(p,delta,eps), ok=Number.isNaN(badX);
-      const yT=toY(p.A+eps), yB=toY(p.A-eps), xL=toX(p.x0-delta), bw=Math.max(2,toX(p.x0+delta)-xL);
-      ctx.fillStyle='rgba(16,185,129,0.13)'; ctx.fillRect(pad.l,yT,plotW,yB-yT); ctx.fillStyle='rgba(37,99,235,0.10)'; ctx.fillRect(xL,pad.t,bw,plotH);
-      ctx.lineWidth=2; ctx.strokeStyle=ok?'#059669':'#dc2626'; ctx.fillStyle=ok?'rgba(5,150,105,0.12)':'rgba(220,38,38,0.08)'; ctx.fillRect(xL,yT,bw,yB-yT); ctx.strokeRect(xL,yT,bw,yB-yT);
-      const passes=p.wild?[[p.xMin,p.xMax,600],[p.x0-0.35,p.x0+0.35,7000]]:[[p.xMin,p.xMax,600]];
-      for(const [pa,pb,steps] of passes){
-        for(let i=0;i<steps;i++){
-          const x1=pa+((pb-pa)*i)/steps, x2=pa+((pb-pa)*(i+1))/steps; if((x1<p.x0&&x2>p.x0)&&p.hasHole)continue;
-          const y1=p.f(x1),y2=p.f(x2); if(!Number.isFinite(y1)||!Number.isFinite(y2)||Math.abs(y2-y1)>(p.yMax-p.yMin)*0.85)continue;
-          const inD=Math.abs((x1+x2)/2-p.x0)<=delta, inE=Math.abs((y1+y2)/2-p.A)<eps;
-          ctx.beginPath(); ctx.lineWidth=inD?3.5:2; ctx.strokeStyle=!inD?'#94a3b8':(inE?'#2563eb':'#dc2626'); ctx.moveTo(toX(x1),toY(y1)); ctx.lineTo(toX(x2),toY(y2)); ctx.stroke();
-        }
-      }
-      const hollow=(xv,yv)=>{ctx.beginPath();ctx.arc(xv,yv,5.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#2563eb';ctx.stroke();};
-      const tx=toX(p.x0), ty=toY(p.A);
-      if(!p.hasHole){ ctx.beginPath();ctx.arc(tx,ty,5.5,0,Math.PI*2);ctx.fillStyle='#2563eb';ctx.fill(); }
-      else if(p.ends){ p.ends.forEach(yv=>{ if(yv>=p.yMin&&yv<=p.yMax) hollow(tx,toY(yv)); }); if(!p.ends.some(yv=>Math.abs(yv-p.A)<1e-6)) drawTarget(ctx,tx,ty); }
-      else if(p.hollow) hollow(tx,ty); else drawTarget(ctx,tx,ty);
-      if(p.pointY!==null&&Math.abs(p.pointY-p.A)>0.02){ctx.beginPath();ctx.arc(tx,toY(p.pointY),5.5,0,Math.PI*2);ctx.fillStyle='#f59e0b';ctx.fill();}
-      if(neg&&!ok) drawWitness(ctx,p,toX,toY,pad,w,h,badX);
-      if(delta<=0.3) drawMicroscope(ctx,w,h,pad,p,delta,eps,badX,ok);
-      const st=document.getElementById('limStatus'), wit=document.getElementById('limWitBox');
-      if(!neg){
-        wit.style.display='none';
-        st.className=ok?'status-box status-success':'status-box status-danger';
-        st.innerHTML=ok?`✅ <strong>验证成功！</strong>去心邻域内的曲线（加粗部分，抽样检验）全部落入绿色带。`
-          :(delta<=LIM_DMIN?`❌ <strong>δ 已缩到 ${fmtDelta(LIM_DMIN)}，仍有落在带外的点。</strong>如果对任意 δ > 0 都如此，说明 f(x) 不以 A 为极限——切到「否命题」看看。`:`❌ <strong>存在越界（红线）！</strong> 请缩小 δ。`);
-      } else {
-        const ds=[1,0.5,0.2,0.1,0.05,0.02,0.01,0.005,0.002], rows=ds.map(d=>({d,b:limFindBad(p,d,eps)}));
-        let cur=0,best=Infinity; rows.forEach((r,i)=>{const g=Math.abs(Math.log(r.d/delta)); if(g<best){best=g;cur=i;}});
-        wit.style.display='block';
-        wit.innerHTML=`<div class="ctrl-label" style="margin-bottom:5px;"><span>逐个检验：每个 δ 的邻域里都找得到逃逸点吗</span></div><table class="wit-table"><tr><th>δ</th><th>逃逸点 x*</th><th>|f(x*) − A|</th></tr>`+rows.map((r,i)=>`<tr class="${i===cur?'cur':''}"><td>${fmtDelta(r.d)}</td><td class="${Number.isNaN(r.b)?'none':'bad'}">${Number.isNaN(r.b)?'没有':String(Number(r.b.toPrecision(3)))}</td><td class="${Number.isNaN(r.b)?'none':'bad'}">${Number.isNaN(r.b)?'—':fmtGap(Math.abs(p.f(r.b)-p.A))}</td></tr>`).join('')+`</table><p class="note-text" style="margin-top:5px;">每个 δ 两侧各抽样 1000 点做数值检验，用来帮助理解；严格证明见讲义。</p>`;
-        const all=rows.every(r=>!Number.isNaN(r.b));
-        if(!ok){ st.className='status-box status-danger';
-          st.innerHTML=`🔴 <strong>δ = ${fmtDelta(delta)} 时找到逃逸点 x* = ${String(Number(badX.toPrecision(3)))}</strong>：|f(x*) − A| = ${fmtGap(Math.abs(p.f(badX)-p.A))} ≥ ε₀ = ${eps.toFixed(2)}。`+(all?`表里每个 δ 都找得到 → 对任意 δ > 0，邻域内都有落在带外的点 → <strong>f(x) 不以 A 为极限</strong>。`:`但并不是每个 δ 都找得到，还不足以否定。`); }
-        else { st.className='status-box status-warn';
-          st.innerHTML=`🟡 <strong>δ = ${fmtDelta(delta)} 的邻域内没有落在带外的点</strong>：「任意 δ」被打破，ε₀ = ${eps.toFixed(2)} 不能用来否定。若每个 ε₀ 都如此，则 f(x) → A。`; }
-      }
-    }
-    function stopLimAnim(){ if(limAnimId){ cancelAnimationFrame(limAnimId); limAnimId=null; } document.getElementById('btnLimNegPlay').textContent='▶ 演示：δ → 0，逃逸点仍在'; }
-    function applyLimClaim() {
-      const neg=limClaim==='neg';
-      document.querySelectorAll('#limClaimTabs .mode-tab').forEach(t=>t.classList.toggle('active',t.dataset.claim===limClaim));
-      document.getElementById('limBtnPos').style.display=neg?'none':'block'; document.getElementById('limBtnNeg').style.display=neg?'block':'none';
-      document.getElementById('epsLabel').textContent=neg?'反例精度 ε₀':'精度 ε'; document.getElementById('deltaLabel').textContent=neg?'对手给出的 δ':'邻域 δ';
-      document.getElementById('limClaimNote').innerHTML=neg
-        ? '角色互换：你先定一个 <strong>ε₀</strong>（绿），对手把 <strong>δ</strong>（蓝）压到任意小，你指出邻域内落在带外的 <strong>逃逸点</strong>（红圈）。<strong>每个 δ</strong> 都指得出，才能否定。'
-        : '对手出 <strong>ε</strong>（蓝），你找 <strong>δ</strong>（绿）：让 0 &lt; |x − x₀| &lt; δ 内的曲线段（加粗）全部落入绿色横带。<strong>每个 ε</strong> 都做得到，才是 f(x) → A。';
-      renderClaim('limClaimBox', neg?LIM_TEX_NEG:LIM_TEX_POS);
-      if(neg&&limMode==='preset'&&!LIM_PRESETS[document.getElementById('limPreset').value].neg) document.getElementById('limPreset').value='osc';
-      stopLimAnim(); drawLimit(); refreshFormula();
-    }
-    document.querySelectorAll('#limClaimTabs .mode-tab').forEach(tab=>tab.addEventListener('click',()=>{ if(limClaim===tab.dataset.claim)return; limClaim=tab.dataset.claim; applyLimClaim(); }));
-    bindModeTabs('limModeTabs','limPresetBox','limCustomBox',m=>{limMode=m; if(m==='custom')applyCustomLimit(false); else drawLimit();});
-    document.getElementById('limPreset').addEventListener('change',drawLimit); document.getElementById('btnLimApply').addEventListener('click',()=>applyCustomLimit(false));
-    document.getElementById('btnLimProbe').addEventListener('click',()=>applyCustomLimit(true)); document.getElementById('epsSlider').addEventListener('input',drawLimit);
-    document.getElementById('deltaSlider').addEventListener('input',e=>{if(limAnimId)stopLimAnim(); setLimDelta(sliderToDelta(parseFloat(e.target.value))); drawLimit();});
-    document.getElementById('btnAutoDelta').addEventListener('click',()=>{ const p=getLim(),eps=parseFloat(document.getElementById('epsSlider').value); let found=0; for(let d=LIM_DMAX;d>=LIM_DMIN;d*=0.97){ if(Number.isNaN(limFindBad(p,d,eps))){found=d;break;} } setLimDelta(found||LIM_DMIN); drawLimit(); if(!found){ const st=document.getElementById('limStatus'); st.className='status-box status-warn'; st.innerHTML=`⚠️ <strong>δ 缩到 ${fmtDelta(LIM_DMIN)} 仍有越界点。</strong>这提示 f(x) 不以 A 为极限——切到「否命题」看个究竟。`; } });
-    document.getElementById('btnChallenge').addEventListener('click',()=>{ document.getElementById('epsSlider').value=(0.12+Math.random()*0.35).toFixed(2); setLimDelta(1.25); drawLimit(); });
-    document.getElementById('btnLimNegPlay').addEventListener('click',()=>{
-      if(limAnimId){ stopLimAnim(); return; }
-      setLimDelta(LIM_DMAX); drawLimit(); document.getElementById('btnLimNegPlay').textContent='⏸ 暂停';
-      const step=()=>{ const d=limDelta*0.972; if(d<=LIM_DMIN){ setLimDelta(LIM_DMIN); drawLimit(); stopLimAnim(); return; } setLimDelta(d); drawLimit(); limAnimId=requestAnimationFrame(step); };
-      limAnimId=requestAnimationFrame(step);
-    });
-    document.getElementById('btnLimNegRand').addEventListener('click',()=>{ stopLimAnim(); setLimDelta(Math.exp(Math.log(0.002)+Math.random()*(Math.log(1)-Math.log(0.002)))); drawLimit(); });
-    applyLimClaim();
-
-
-    // 3. 连续函数
-    const CONT_PRESETS = { smooth:{x0:1.5,f:x=>0.4*x*x+0.6,isCont:true,hasJump:false,msg:'✅ <strong>连续</strong>：Δx→0 时 Δy→0。'}, corner:{x0:1.5,f:x=>Math.abs(x-1.5)+1.2,isCont:true,hasJump:false,msg:'✅ <strong>连续尖点</strong>：虽不可导，但 Δy→0 成立！'}, jump:{x0:1.5,f:x=>x<1.5?0.5*x+0.5:0.5*x+2,isCont:false,hasJump:true,msg:'❌ <strong>跳跃间断</strong>：Δx→0⁻ 时 Δy→-1.5 ≠ 0！'}, holeVal:{x0:1.5,f:x=>Math.abs(x-1.5)<1e-4?3.6:0.6*x+1,isCont:false,hasJump:false,msg:'❌ <strong>错位间断</strong>：极限 1.9 ≠ f(1.5)=3.6！'} };
-    let contAnimId=null;
-    function drawCont() {
-      const c=document.getElementById('canvasCont'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), p=CONT_PRESETS[document.getElementById('contPreset').value], dx=parseFloat(document.getElementById('contDxSlider').value);
-      document.getElementById('contDxVal').textContent=(dx>=0?'+':'')+dx.toFixed(2); ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,{l:50,r:24,t:28,b:40},-0.5,3.6,-0.2,4.4,0.5,1);
-      if(p.hasJump){ strokeSafeCurve(ctx,p.f,-0.5,p.x0-0.002,-0.2,4.4,toX,toY,'#2563eb',3,200); strokeSafeCurve(ctx,p.f,p.x0+0.002,3.6,-0.2,4.4,toX,toY,'#2563eb',3,200); ctx.beginPath(); ctx.arc(toX(p.x0),toY(p.f(p.x0-0.001)),5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#2563eb'; ctx.stroke(); }
-      else if(document.getElementById('contPreset').value==='holeVal'){ strokeSafeCurve(ctx,x=>0.6*x+1,-0.5,3.6,-0.2,4.4,toX,toY,'#2563eb',3,300); ctx.beginPath(); ctx.arc(toX(p.x0),toY(1.9),5.5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#2563eb'; ctx.stroke(); }
-      else strokeSafeCurve(ctx,p.f,-0.5,3.6,-0.2,4.4,toX,toY,'#2563eb',3,350);
-      const x0=p.x0, y0=p.f(x0), x1=x0+dx, y1=Math.abs(dx)<0.01?y0:p.f(x1), dy=y1-y0;
-      if(Math.abs(dx)>=0.01){ ctx.strokeStyle='#d97706'; ctx.lineWidth=2.2; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(toX(x0),toY(y0)); ctx.lineTo(toX(x1),toY(y0)); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle='#dc2626'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(toX(x1),toY(y0)); ctx.lineTo(toX(x1),toY(y1)); ctx.stroke(); }
-      ctx.beginPath(); ctx.arc(toX(x0),toY(y0),6,0,Math.PI*2); ctx.fillStyle='#059669'; ctx.fill(); ctx.beginPath(); ctx.arc(toX(x1),toY(y1),6,0,Math.PI*2); ctx.fillStyle='#f59e0b'; ctx.fill();
-      document.getElementById('contFx0').textContent=y0.toFixed(2); document.getElementById('contDy').textContent=(dy>=0?'+':'')+dy.toFixed(2);
-      const st=document.getElementById('contStatus'); st.className=p.isCont?'status-box status-success':'status-box status-danger'; st.innerHTML=p.msg;
-    }
-    function playCont(s,t){ if(contAnimId)cancelAnimationFrame(contAnimId); const sl=document.getElementById('contDxSlider'); sl.value=s; (function step(){let v=parseFloat(sl.value);v+=(t-v)*0.06;if(Math.abs(v-t)<0.015){sl.value=t;drawCont();contAnimId=null;return;}sl.value=v;drawCont();contAnimId=requestAnimationFrame(step);})(); }
-    document.getElementById('contPreset').addEventListener('change',drawCont); document.getElementById('contDxSlider').addEventListener('input',()=>{if(contAnimId){cancelAnimationFrame(contAnimId);contAnimId=null;}drawCont();});
-    document.getElementById('btnContPlay').addEventListener('click',()=>playCont(1.2,0.02)); document.getElementById('btnContLeft').addEventListener('click',()=>playCont(-1.2,-0.02));
-    // 4. 间断点判断
-    const DISC_PRESETS = { removable:{x0:0,f:x=>Math.abs(x)<1e-7?NaN:Math.sin(x)/x,yMin:-0.5,yMax:1.5,lLim:'1.00',rLim:'1.00',f0:'无定义',cls:'status-warn',diag:'📌 <strong>第一类：可去间断点</strong>（左右极限存在且相等）'}, jump:{x0:0,f:x=>Math.abs(x)<1e-7?NaN:(x>0?1:-1),yMin:-1.6,yMax:1.6,lLim:'-1.00',rLim:'+1.00',f0:'无定义',cls:'status-warn',diag:'📌 <strong>第一类：跳跃间断点</strong>（左右极限存在但不等）'}, infinite:{x0:1,f:x=>Math.abs(x-1)<1e-7?NaN:1/(x-1),yMin:-5,yMax:5,lLim:'-∞',rLim:'+∞',f0:'无定义',cls:'status-danger',diag:'📌 <strong>第二类：无穷间断点</strong>（趋于无穷）'}, oscillate:{x0:0,f:x=>Math.abs(x)<1e-8?NaN:Math.sin(1/x),yMin:-1.4,yMax:1.4,lLim:'不存在',rLim:'不存在',f0:'无定义',cls:'status-danger',diag:'📌 <strong>第二类：震荡间断点</strong>（放大 50x 仍无限次穿行 [-1,1]）'} };
-    const fmt3=v=>String(Number(v.toPrecision(3)));
-    // 右上角的全景小图：始终按 1× 画出整条曲线，红框标出主图当前看到的范围。
-    // |x|/x 这类函数放大多少倍图形都一样，没有这个红框就看不出滑块起了作用
-    function drawOverview(ctx,w,h,pad,p,hs) {
-      const iw=Math.min(380,Math.max(250,w*0.3)), ih=Math.round(iw*0.56), x0=w-pad.r-iw-12, y0=pad.t+12, F=3.2;
-      const fx=v=>x0+10+((v-(p.x0-F))/(2*F))*(iw-20), fy=v=>y0+28+(1-(v-p.yMin)/(p.yMax-p.yMin))*(ih-40);
-      const bx=Math.max(x0+4,Math.min(x0+iw-4,fx(p.x0-hs))), bw=Math.max(2,Math.min(x0+iw-4,fx(p.x0+hs))-bx), by=y0+24, bh=ih-28;
-      ctx.save(); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.rect(x0,y0,iw,ih); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.rect(x0+4,by,iw-8,bh); ctx.clip();
-      ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1; if(p.yMin<=0&&p.yMax>=0){ctx.beginPath();ctx.moveTo(x0+4,fy(0));ctx.lineTo(x0+iw-4,fy(0));ctx.stroke();}
-      ctx.fillStyle='rgba(220,38,38,0.13)'; ctx.fillRect(bx,by,bw,bh);
-      strokeSafeCurve(ctx,p.f,p.x0-F,p.x0+F,p.yMin,p.yMax,fx,fy,'#2563eb',1.8,400);
-      ctx.strokeStyle='#dc2626'; ctx.lineWidth=1.5; ctx.strokeRect(bx,by,bw,bh);
-      ctx.restore();
-      ctx.fillStyle='#0f172a'; ctx.font='bold 12px sans-serif'; ctx.textAlign='left'; ctx.fillText('全景 1×（红框 = 当前视野）',x0+10,y0+18);
-    }
-    function labelBox(ctx,text,x,y,color){ ctx.font='bold 14px sans-serif'; ctx.textAlign='left'; const tw=ctx.measureText(text).width; ctx.fillStyle='rgba(255,255,255,0.92)'; ctx.fillRect(x-4,y-13,tw+8,18); ctx.fillStyle=color; ctx.fillText(text,x,y); }
-    function drawDiscont() {
-      const c=document.getElementById('canvasDiscont'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), key=document.getElementById('discontPreset').value, p=DISC_PRESETS[key], zoom=parseFloat(document.getElementById('discZoomSlider').value);
-      document.getElementById('discZoomVal').textContent=zoom.toFixed(1)+'x';
-      const hs=3.2/zoom, xMin=p.x0-hs, xMax=p.x0+hs, pad={l:52,r:24,t:28,b:40}; ctx.clearRect(0,0,w,h);
-      // 无穷间断：放大后函数值冲出 ±5，让纵轴跟着拉大，画面才不会变空
-      const yMin=key==='infinite'?-Math.max(5,4/hs):p.yMin, yMax=key==='infinite'?Math.max(5,4/hs):p.yMax;
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,hs/4,(yMax-yMin)/4);
-      if(key==='jump'){ strokeSafeCurve(ctx,p.f,xMin,p.x0-1e-5,p.yMin,p.yMax,toX,toY,'#2563eb',3,200); strokeSafeCurve(ctx,p.f,p.x0+1e-5,xMax,p.yMin,p.yMax,toX,toY,'#2563eb',3,200); [[-1],[1]].forEach(([yv])=>{ctx.beginPath();ctx.arc(toX(p.x0),toY(yv),5.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#2563eb';ctx.stroke();}); }
-      else { strokeSafeCurve(ctx,p.f,xMin,xMax,yMin,yMax,toX,toY,'#2563eb',2.4,1300); if(key==='removable'){ctx.beginPath();ctx.arc(toX(0),toY(1),5.5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#2563eb';ctx.stroke();} }
-      ctx.strokeStyle='#dc2626'; ctx.setLineDash([4,4]); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(toX(p.x0),pad.t); ctx.lineTo(toX(p.x0),h-pad.b); ctx.stroke(); ctx.setLineDash([]);
-      if(key==='jump'){ const ax=toX(p.x0), aT=toY(-1)+12, aB=toY(1)-12; ctx.strokeStyle='#dc2626'; ctx.fillStyle='#dc2626'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(ax,aT); ctx.lineTo(ax,aB); ctx.stroke();
-        [[aT,1],[aB,-1]].forEach(([yy,sg])=>{ctx.beginPath();ctx.moveTo(ax,yy);ctx.lineTo(ax-6,yy+9*sg);ctx.lineTo(ax+6,yy+9*sg);ctx.closePath();ctx.fill();});
-        labelBox(ctx,'跳跃 = 2',ax+10,toY(0.55),'#dc2626'); }
-      drawOverview(ctx,w,h,pad,p,hs);
-      document.getElementById('discLeft').textContent=p.lLim; document.getElementById('discRight').textContent=p.rLim; document.getElementById('discVal').textContent=p.f0;
-      const box=document.getElementById('discDiagBox'); box.className='status-box '+p.cls; box.innerHTML=p.diag;
-      // 放大之后看到了什么：随倍率给出结论
-      const zb=document.getElementById('discZoomBox'); let txt='';
-      if(key==='removable'){ const gap=Math.abs(p.f(hs/2)-1); txt=`放大 ${zoom.toFixed(1)}×：离 x₀ 只有 ${fmt3(hs/2)} 的地方，曲线离 y = 1 只差 ${gap>=0.001?gap.toFixed(3):gap.toExponential(1).replace('e-','×10<sup>−')+'</sup>'}。缺口随放大而消失 → 补上这一点就连续。`; }
-      else if(key==='jump'){ txt=`放大 ${zoom.toFixed(1)}×：左右两支仍然是 y = −1 和 y = +1，跳跃高度恒为 2，不随放大而变小。`; }
-      else if(key==='infinite'){ const v=1/hs; txt=`放大 ${zoom.toFixed(1)}×：视野边缘处 |f(x)| 已经 ≥ ${v.toFixed(1)}${yMax>5?`，纵轴已跟着拉大到 ±${yMax.toFixed(1)}`:''}。两支仍然直冲上下，离 x₀ 越近函数值越大 → 极限是无穷。`; }
-      else { txt=`放大 ${zoom.toFixed(1)}×：视野宽度已经缩到 ${fmt3(2*hs)}，曲线仍然在 −1 和 1 之间来回振荡，看不出趋势。`; }
-      zb.className='status-box '+(key==='removable'||key==='jump'?'status-warn':'status-danger'); zb.innerHTML=txt;
-    }
-    document.getElementById('discontPreset').addEventListener('change',()=>{document.getElementById('discZoomSlider').value=1;drawDiscont();}); document.getElementById('discZoomSlider').addEventListener('input',drawDiscont);
-
-
-    // 5. 第一重要极限（颜色严格一一对应修复版）
-    let lim1AnimId=null;
-    function drawLim1() {
-      const c=document.getElementById('canvasLim1'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), x=parseFloat(document.getElementById('lim1XSlider').value);
-      document.getElementById('lim1XVal').textContent=x.toFixed(2)+' rad'; ctx.clearRect(0,0,w,h);
-      const splitX=w*0.48, cx=48, cy=h-55, R=Math.min(splitX-75,(h-95)/2.25);
-      const Ax=cx+R, Ay=cy, Bx=cx+R*Math.cos(x), By=cy-R*Math.sin(x), Tx=cx+R, Ty=cy-R*Math.tan(x);
-      // 橙 外△ -> 下界 cos x；蓝 扇形 -> 目标 sin x / x；绿 内△ -> 上界 1
-      ctx.fillStyle='rgba(217,119,6,0.18)'; ctx.strokeStyle='#d97706'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(Ax,Ay); ctx.lineTo(Tx,Ty); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle='rgba(37,99,235,0.20)'; ctx.strokeStyle='#2563eb'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,0,-x,true); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle='rgba(5,150,105,0.28)'; ctx.strokeStyle='#059669'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(Ax,Ay); ctx.lineTo(Bx,By); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle='#cbd5e1'; ctx.setLineDash([4,4]); ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,R,0,-Math.PI/2,true); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle='#059669'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(Bx,cy); ctx.lineTo(Bx,By); ctx.stroke();
-      ctx.fillStyle='#0f172a'; ctx.font='bold 12px sans-serif'; ctx.fillText('O',cx-14,cy+14); ctx.fillText('A',Ax-6,Ay+18); ctx.fillText('B',Bx-12,By-8); ctx.fillText('T',Tx+6,Ty+4);
-      ctx.fillStyle='#059669'; ctx.fillText('sin x',Bx-34,(cy+By)/2); ctx.fillStyle='#d97706'; ctx.fillText('tan x',Tx+6,(cy+Ty)/2);
-      ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(splitX,20); ctx.lineTo(splitX,h-20); ctx.stroke();
-
-      const {toX,toY}=drawAxesGrid(ctx,w,h,{l:splitX+42,r:24,t:42,b:44},-1.4,1.4,-0.1,1.25,0.5,0.25);
-      ctx.strokeStyle='#059669'; ctx.setLineDash([5,4]); ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(toX(-1.4),toY(1)); ctx.lineTo(toX(1.4),toY(1)); ctx.stroke();
-      strokeSafeCurve(ctx,Math.cos,-1.4,1.4,-0.1,1.25,toX,toY,'#d97706',2.5,200); ctx.setLineDash([]);
-      strokeSafeCurve(ctx,t=>Math.abs(t)<1e-4?NaN:Math.sin(t)/t,-1.4,1.4,-0.1,1.25,toX,toY,'#2563eb',3.2,240);
-      ctx.beginPath(); ctx.arc(toX(0),toY(1),5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#2563eb'; ctx.stroke();
-      const curR=Math.sin(x)/x, curC=Math.cos(x);
-      ctx.strokeStyle='#64748b'; ctx.setLineDash([3,3]); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(toX(x),toY(0)); ctx.lineTo(toX(x),toY(1.1)); ctx.stroke(); ctx.setLineDash([]);
-      [[1,'#059669'],[curR,'#2563eb'],[curC,'#d97706']].forEach(([yv,col])=>{ctx.beginPath();ctx.arc(toX(x),toY(yv),5.5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();});
-      document.getElementById('mTriIn').textContent=(0.5*Math.sin(x)).toFixed(4); document.getElementById('mSector').textContent=(0.5*x).toFixed(4);
-      document.getElementById('mTriOut').textContent=(0.5*Math.tan(x)).toFixed(4); document.getElementById('mRatio').textContent=curR.toFixed(5);
-      document.getElementById('lim1IneqBox').innerHTML=`迫敛链：<span style="color:#d97706;font-weight:700;">${curC.toFixed(4)}</span> &lt; <span style="color:#2563eb;font-weight:700;">${curR.toFixed(4)}</span> &lt; <span style="color:#059669;font-weight:700;">1.0000</span>`;
-    }
-    document.getElementById('lim1XSlider').addEventListener('input',()=>{if(lim1AnimId){cancelAnimationFrame(lim1AnimId);lim1AnimId=null;}drawLim1();});
-    document.getElementById('btnLim1Play').addEventListener('click',()=>{
-      if(lim1AnimId){cancelAnimationFrame(lim1AnimId);lim1AnimId=null;document.getElementById('btnLim1Play').textContent='▶ 演示 x → 0⁺ 夹逼';return;}
-      const sl=document.getElementById('lim1XSlider'); sl.value=1.1; document.getElementById('btnLim1Play').textContent='⏸ 暂停';
-      (function step(){let v=parseFloat(sl.value)-0.008;if(v<=0.02){sl.value=0.02;drawLim1();lim1AnimId=null;document.getElementById('btnLim1Play').textContent='▶ 演示 x → 0⁺ 夹逼';return;}sl.value=v;drawLim1();lim1AnimId=requestAnimationFrame(step);})();
-    });
-
-    // 6. 第二重要极限
-    let lim2N=15, lim2AnimId=null;
-    function setLim2N(n){ lim2N=n; if(n<=100)document.getElementById('lim2NSlider').value=n; drawLim2(); }
-    function drawLim2() {
-      const c=document.getElementById('canvasLim2'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c); document.getElementById('lim2NVal').textContent=lim2N;
-      const pad={l:54,r:28,t:32,b:40}, maxD=Math.max(20,Math.min(lim2N+5,105)); ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,0,maxD,1.8,2.9,Math.max(5,Math.round(maxD/10)),0.2);
-      const ye=toY(Math.E); ctx.strokeStyle='#059669'; ctx.setLineDash([6,4]); ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(pad.l,ye); ctx.lineTo(w-pad.r,ye); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle='#059669'; ctx.font='bold 12px sans-serif'; ctx.textAlign='left'; ctx.fillText('y = e ≈ 2.7182818',pad.l+8,ye-7);
-      const axisY=toY(1.8);
-      if(lim2N<=100){ const bw=Math.max(3,((w-pad.l-pad.r)/maxD)*0.65); for(let k=1;k<=lim2N;k++){const py=toY(Math.pow(1+1/k,k)); ctx.fillStyle=k===lim2N?'#f59e0b':'rgba(37,99,235,0.68)'; ctx.fillRect(toX(k)-bw/2,py,bw,axisY-py);} }
-      else { for(let i=1;i<=60;i++){const k=Math.round(1+((lim2N-1)*i)/60), py=toY(Math.pow(1+1/k,k)); ctx.fillStyle=i===60?'#f59e0b':'rgba(37,99,235,0.68)'; ctx.fillRect(toX((i/60)*100)-3,py,6,axisY-py);} }
-      const curV=lim2N>1e4?Math.exp(lim2N*Math.log1p(1/lim2N)):Math.pow(1+1/lim2N,lim2N);
-      document.getElementById('lim2CurVal').textContent=curV.toFixed(6); document.getElementById('lim2Err').textContent=(Math.E-curV).toFixed(6);
-    }
-    document.getElementById('lim2NSlider').addEventListener('input',e=>{if(lim2AnimId){cancelAnimationFrame(lim2AnimId);lim2AnimId=null;}lim2N=parseInt(e.target.value,10);drawLim2();});
-    document.getElementById('btnLim2Play').addEventListener('click',()=>{
-      if(lim2AnimId){cancelAnimationFrame(lim2AnimId);lim2AnimId=null;document.getElementById('btnLim2Play').textContent='▶ 动画爬升 n: 1→100';return;}
-      lim2N=1; document.getElementById('btnLim2Play').textContent='⏸ 暂停'; let lt=0;
-      (function step(t){if(t-lt>45){lt=t;lim2N++;document.getElementById('lim2NSlider').value=lim2N;drawLim2();if(lim2N>=100){lim2AnimId=null;document.getElementById('btnLim2Play').textContent='▶ 动画爬升 n: 1→100';return;}}lim2AnimId=requestAnimationFrame(step);})();
-    });
-
-    // 7. 零点存在定理
-    const ZERO_PRESETS = { cubic:x=>x*x*x-x-1, trans:x=>Math.cos(x)-x, exp:x=>Math.exp(x)-3*x };
-    let zeroFn=ZERO_PRESETS.cubic, zeroCurA=0, zeroCurB=2.5, zeroIter=0, zeroTimer=null;
-    function resetZeroBracket(){ if(zeroTimer){clearInterval(zeroTimer);zeroTimer=null;document.getElementById('btnZeroAuto').textContent='▶ 自动';} zeroCurA=parseFloat(document.getElementById('zeroASlider').value); zeroCurB=parseFloat(document.getElementById('zeroBSlider').value); zeroIter=0; drawZero(); }
-    function stepBisection(){
-      const a=Math.min(zeroCurA,zeroCurB), b=Math.max(zeroCurA,zeroCurB), fa=zeroFn(a), fb=zeroFn(b);
-      if(!Number.isFinite(fa)||!Number.isFinite(fb)||fa*fb>0||(b-a)<1e-4) return false;
-      const m=(a+b)/2, fm=zeroFn(m);
-      if(Math.abs(fm)<1e-6){zeroCurA=m;zeroCurB=m;} else if(fa*fm<0){zeroCurA=a;zeroCurB=m;} else {zeroCurA=m;zeroCurB=b;}
-      zeroIter++; drawZero(); return true;
-    }
-    function applyCustomZero(){ const e=document.getElementById('zeroErrMsg'); e.style.display='none'; try{zeroFn=compileMathExpr(document.getElementById('zeroExprInput').value);resetZeroBracket();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawZero() {
-      const c=document.getElementById('canvasZero'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), iA=parseFloat(document.getElementById('zeroASlider').value), iB=parseFloat(document.getElementById('zeroBSlider').value);
-      document.getElementById('zeroAVal').textContent=iA.toFixed(2); document.getElementById('zeroBVal').textContent=iB.toFixed(2); document.getElementById('zeroIterTag').textContent=zeroIter;
-      const xMin=-2.8, xMax=3.2, [yMin,yMax]=computeSafeYRange(zeroFn,xMin,xMax,3).range, pad={l:52,r:24,t:28,b:40}; ctx.clearRect(0,0,w,h);
-      const {toX,toY,axisY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,Math.max(1,Math.round((yMax-yMin)/5)));
-      const cL=Math.min(zeroCurA,zeroCurB), cR=Math.max(zeroCurA,zeroCurB);
-      ctx.fillStyle='rgba(16,185,129,0.16)'; ctx.fillRect(toX(cL),pad.t,Math.max(2,toX(cR)-toX(cL)),h-pad.t-pad.b);
-      strokeSafeCurve(ctx,zeroFn,xMin,xMax,yMin,yMax,toX,toY,'#2563eb',3,380);
-      const fa=zeroFn(cL), fb=zeroFn(cR);
-      [[cL,fa,'#d97706','aₖ'],[cR,fb,'#059669','bₖ']].forEach(([xv,yv,col,lbl])=>{ if(!Number.isFinite(yv))return; ctx.strokeStyle=col; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(toX(xv),axisY); ctx.lineTo(toX(xv),toY(yv)); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(toX(xv),toY(yv),5.5,0,Math.PI*2); ctx.fillStyle=col; ctx.fill(); ctx.fillStyle=col; ctx.font='bold 12px sans-serif'; ctx.textAlign='center'; ctx.fillText(lbl,toX(xv),axisY+(yv>=0?15:-8)); });
-      const st=document.getElementById('zeroStatus');
-      if(Number.isFinite(fa)&&Number.isFinite(fb)&&fa*fb<=0){st.className='status-box status-success';st.innerHTML=`✅ <strong>异号条件成立</strong>：区间 [${cL.toFixed(4)}, ${cR.toFixed(4)}]，估根 ξ ≈ <strong>${((cL+cR)/2).toFixed(4)}</strong>`;}
-      else {st.className='status-box status-warn';st.innerHTML=`⚠️ <strong>两端点同号</strong>，请拖动 a 或 b。`;}
-    }
-    bindModeTabs('zeroModeTabs','zeroPresetBox','zeroCustomBox',m=>{if(m==='preset'){zeroFn=ZERO_PRESETS[document.getElementById('zeroPreset').value];resetZeroBracket();}else applyCustomZero();});
-    document.getElementById('zeroPreset').addEventListener('change',e=>{zeroFn=ZERO_PRESETS[e.target.value];resetZeroBracket();});
-    document.getElementById('btnZeroApply').addEventListener('click',applyCustomZero); document.getElementById('zeroASlider').addEventListener('input',resetZeroBracket); document.getElementById('zeroBSlider').addEventListener('input',resetZeroBracket);
-    document.getElementById('btnZeroReset').addEventListener('click',resetZeroBracket); document.getElementById('btnZeroStep').addEventListener('click',stepBisection);
-    document.getElementById('btnZeroAuto').addEventListener('click',()=>{ const btn=document.getElementById('btnZeroAuto'); if(zeroTimer){clearInterval(zeroTimer);zeroTimer=null;btn.textContent='▶ 自动';return;} btn.textContent='⏸ 暂停'; zeroTimer=setInterval(()=>{if(!stepBisection()||zeroIter>=14){clearInterval(zeroTimer);zeroTimer=null;btn.textContent='▶ 自动';}},420); });
-
-    // 8. 导数的概念
-    const DERIV_PRESETS = { quad:{f:x=>0.35*x*x+0.5,defX0:1.2}, sin:{f:x=>Math.sin(1.5*x)+1.5,defX0:1}, abs:{f:x=>Math.abs(x-1.5)+0.8,defX0:1.5} };
-    let derivFn=DERIV_PRESETS.quad.f, derivAnimId=null;
-    function applyCustomDeriv(){ const e=document.getElementById('derivErrMsg'); e.style.display='none'; try{derivFn=compileMathExpr(document.getElementById('derivExprInput').value);drawDeriv();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawDeriv() {
-      const c=document.getElementById('canvasDeriv'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), x0=parseFloat(document.getElementById('derivX0Slider').value), dx=parseFloat(document.getElementById('derivDxSlider').value);
-      document.getElementById('derivX0Val').textContent=x0.toFixed(2); document.getElementById('derivDxVal').textContent=(dx>=0?'+':'')+dx.toFixed(2);
-      const xMin=-2.2, xMax=3.8, [yMin,yMax]=computeSafeYRange(derivFn,xMin,xMax,2.5).range, pad={l:50,r:24,t:28,b:40}; ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,1);
-      strokeSafeCurve(ctx,derivFn,xMin,xMax,yMin,yMax,toX,toY,'#2563eb',3,380);
-      const y0=derivFn(x0), dfL=(y0-derivFn(x0-1e-4))/1e-4, dfR=(derivFn(x0+1e-4)-y0)/1e-4, diffOk=Number.isFinite(dfL)&&Number.isFinite(dfR)&&Math.abs(dfL-dfR)<0.05;
-      if(diffOk&&Number.isFinite(y0)){ const k=(dfL+dfR)/2; ctx.strokeStyle='#059669'; ctx.setLineDash([6,4]); ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(toX(xMin),toY(y0+k*(xMin-x0))); ctx.lineTo(toX(xMax),toY(y0+k*(xMax-x0))); ctx.stroke(); ctx.setLineDash([]); }
-      const sDx=Math.abs(dx)<0.01?(dx>=0?0.01:-0.01):dx, x1=x0+sDx, y1=derivFn(x1), sec=(y1-y0)/sDx;
-      if(Number.isFinite(y0)&&Number.isFinite(y1)){
-        ctx.strokeStyle='#d97706'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(toX(xMin),toY(y0+sec*(xMin-x0))); ctx.lineTo(toX(xMax),toY(y0+sec*(xMax-x0))); ctx.stroke();
-        ctx.strokeStyle='#94a3b8'; ctx.setLineDash([3,3]); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(toX(x0),toY(y0)); ctx.lineTo(toX(x1),toY(y0)); ctx.lineTo(toX(x1),toY(y1)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.beginPath(); ctx.arc(toX(x1),toY(y1),5.5,0,Math.PI*2); ctx.fillStyle='#f59e0b'; ctx.fill();
-      }
-      if(Number.isFinite(y0)){ ctx.beginPath(); ctx.arc(toX(x0),toY(y0),6,0,Math.PI*2); ctx.fillStyle='#059669'; ctx.fill(); }
-      document.getElementById('derivSecant').textContent=Number.isFinite(sec)?sec.toFixed(3):'-';
-      document.getElementById('derivTrue').textContent=diffOk?((dfL+dfR)/2).toFixed(3):'不可导';
-      const st=document.getElementById('derivStatus'); st.className=diffOk?'status-box status-success':'status-box status-danger';
-      st.innerHTML=diffOk?`✅ <strong>此处可导</strong>：左右导数均为 ${((dfL+dfR)/2).toFixed(3)}`:`❌ <strong>尖点不可导！</strong> 左导数=${dfL.toFixed(2)} ≠ 右导数=${dfR.toFixed(2)}`;
-    }
-    bindModeTabs('derivModeTabs','derivPresetBox','derivCustomBox',m=>{if(m==='preset'){const p=DERIV_PRESETS[document.getElementById('derivPreset').value];derivFn=p.f;document.getElementById('derivX0Slider').value=p.defX0;drawDeriv();}else applyCustomDeriv();});
-    document.getElementById('derivPreset').addEventListener('change',e=>{const p=DERIV_PRESETS[e.target.value];derivFn=p.f;document.getElementById('derivX0Slider').value=p.defX0;drawDeriv();});
-    document.getElementById('btnDerivApply').addEventListener('click',applyCustomDeriv); document.getElementById('derivX0Slider').addEventListener('input',drawDeriv);
-    document.getElementById('derivDxSlider').addEventListener('input',()=>{if(derivAnimId){cancelAnimationFrame(derivAnimId);derivAnimId=null;}drawDeriv();});
-    function playDeriv(s,t){ if(derivAnimId)cancelAnimationFrame(derivAnimId); const sl=document.getElementById('derivDxSlider'); sl.value=s; (function step(){let v=parseFloat(sl.value);v+=(t-v)*0.05;if(Math.abs(v-t)<0.015){sl.value=t;drawDeriv();derivAnimId=null;return;}sl.value=v;drawDeriv();derivAnimId=requestAnimationFrame(step);})(); }
-    document.getElementById('btnDerivPlayR').addEventListener('click',()=>playDeriv(1.5,0.02)); document.getElementById('btnDerivPlayL').addEventListener('click',()=>playDeriv(-1.5,-0.02));
-
-    // 9. 洛必达法则
-    const LHOP_PRESETS = { sinx:{f:x=>Math.sin(2*x),g:x=>x,lim:2}, expx:{f:x=>Math.exp(x)-1,g:x=>x,lim:1}, cosx2:{f:x=>1-Math.cos(x),g:x=>x*x,lim:0.5}, lnx:{f:x=>Math.log(1+x),g:x=>2*x,lim:0.5} };
-    let lhopAnimId=null;
-    function drawLhop() {
-      const c=document.getElementById('canvasLhop'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), p=LHOP_PRESETS[document.getElementById('lhopPreset').value], dx=parseFloat(document.getElementById('lhopDxSlider').value);
-      document.getElementById('lhopDxVal').textContent=(dx>=0?'+':'')+dx.toFixed(2); ctx.clearRect(0,0,w,h); const sp=w*0.48;
-      const left=drawAxesGrid(ctx,sp,h,{l:44,r:22,t:36,b:40},-0.9,1.4,-1.2,2.2,0.5,0.5);
-      strokeSafeCurve(ctx,p.f,-0.9,1.4,-1.2,2.2,left.toX,left.toY,'#2563eb',3,220); strokeSafeCurve(ctx,p.g,-0.9,1.4,-1.2,2.2,left.toX,left.toY,'#059669',3,220);
-      const sDx=Math.abs(dx)<0.01?0.01:dx, fv=p.f(sDx), gv=p.g(sDx);
-      ctx.strokeStyle='#64748b'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(left.toX(sDx),36); ctx.lineTo(left.toX(sDx),h-40); ctx.stroke(); ctx.setLineDash([]);
-      if(Number.isFinite(fv)){ctx.beginPath();ctx.arc(left.toX(sDx),left.toY(fv),5,0,Math.PI*2);ctx.fillStyle='#2563eb';ctx.fill();}
-      if(Number.isFinite(gv)){ctx.beginPath();ctx.arc(left.toX(sDx),left.toY(gv),5,0,Math.PI*2);ctx.fillStyle='#059669';ctx.fill();}
-      ctx.font='bold 12px sans-serif'; ctx.fillStyle='#2563eb'; ctx.fillText('f(x)',62,52); ctx.fillStyle='#059669'; ctx.fillText('g(x)',102,52);
-      ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(sp,20); ctx.lineTo(sp,h-20); ctx.stroke();
-
-      const right=drawAxesGrid(ctx,w,h,{l:sp+46,r:24,t:36,b:40},-0.8,1.5,-1.0,2.2,0.5,0.5);
-      ctx.beginPath(); ctx.strokeStyle='#334155'; ctx.lineWidth=2.5;
-      for(let i=0;i<=200;i++){const t=-0.8+(2*i)/200, gx=p.g(t), fy=p.f(t); if(!Number.isFinite(gx)||!Number.isFinite(fy))continue; if(i===0)ctx.moveTo(right.toX(gx),right.toY(fy)); else ctx.lineTo(right.toX(gx),right.toY(fy));} ctx.stroke();
-      ctx.strokeStyle='#dc2626'; ctx.setLineDash([5,4]); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(right.toX(-0.6),right.toY(-0.6*p.lim)); ctx.lineTo(right.toX(1.3),right.toY(1.3*p.lim)); ctx.stroke(); ctx.setLineDash([]);
-      if(Number.isFinite(gv)&&Number.isFinite(fv)){ ctx.strokeStyle='#f59e0b'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(right.toX(0),right.toY(0)); ctx.lineTo(right.toX(gv),right.toY(fv)); ctx.stroke(); ctx.beginPath(); ctx.arc(right.toX(gv),right.toY(fv),6,0,Math.PI*2); ctx.fillStyle='#f59e0b'; ctx.fill(); }
-      ctx.beginPath(); ctx.arc(right.toX(0),right.toY(0),5,0,Math.PI*2); ctx.fillStyle='#dc2626'; ctx.fill();
-      document.getElementById('lhopRatio').textContent=(fv/gv).toFixed(4); document.getElementById('lhopLim').textContent=p.lim.toFixed(4);
-    }
-    document.getElementById('lhopPreset').addEventListener('change',drawLhop); document.getElementById('lhopDxSlider').addEventListener('input',()=>{if(lhopAnimId){cancelAnimationFrame(lhopAnimId);lhopAnimId=null;}drawLhop();});
-    document.getElementById('btnLhopPlay').addEventListener('click',()=>{ if(lhopAnimId){cancelAnimationFrame(lhopAnimId);lhopAnimId=null;document.getElementById('btnLhopPlay').textContent='▶ 动画 Δx → 0';return;} const sl=document.getElementById('lhopDxSlider'); sl.value=1; document.getElementById('btnLhopPlay').textContent='⏸ 暂停'; (function step(){let v=parseFloat(sl.value)*0.94;if(Math.abs(v)<0.02){sl.value=0.02;drawLhop();lhopAnimId=null;document.getElementById('btnLhopPlay').textContent='▶ 动画 Δx → 0';return;}sl.value=v;drawLhop();lhopAnimId=requestAnimationFrame(step);})(); });
-
-    // 10. 罗尔中值定理
-    const ROLLE_PRESETS = { quad:{f:x=>x*x-4*x+5,a:1,b:3}, sin:{f:x=>Math.sin(x)+1,a:0,b:Math.PI}, cubic:{f:x=>0.4*(x-1)*(x-3)*(x-4)+2,a:1,b:3} };
-    let rolleState = { ...ROLLE_PRESETS.quad };
-    function updateRolleBounds(){ const sl=document.getElementById('rolleXiSlider'); sl.min=(rolleState.a+0.03).toFixed(2); sl.max=(rolleState.b-0.03).toFixed(2); sl.value=((rolleState.a+rolleState.b)/2-0.35).toFixed(2); drawRolle(); }
-    function applyCustomRolle(){ const e=document.getElementById('rolleErrMsg'); e.style.display='none'; try{ const fn=compileMathExpr(document.getElementById('rolleExprInput').value), a=parseFloat(document.getElementById('rolleAInput').value), b=parseFloat(document.getElementById('rolleBInput').value); if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a+0.2)throw new Error('需 b>a+0.2'); rolleState={f:fn,a,b}; updateRolleBounds(); }catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawRolle() {
-      const c=document.getElementById('canvasRolle'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), {f,a,b}=rolleState, xi=parseFloat(document.getElementById('rolleXiSlider').value);
-      document.getElementById('rolleXiVal').textContent=xi.toFixed(2);
-      const xMin=a-0.5, xMax=b+0.5, [yMin,yMax]=computeSafeYRange(f,xMin,xMax,2.4).range, pad={l:50,r:24,t:28,b:40}; ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,1), fa=f(a), fb=f(b);
-      ctx.strokeStyle='#94a3b8'; ctx.setLineDash([5,4]); ctx.lineWidth=1.8; ctx.beginPath(); ctx.moveTo(toX(a),toY(fa)); ctx.lineTo(toX(b),toY(fb)); ctx.stroke(); ctx.setLineDash([]);
-      strokeSafeCurve(ctx,f,xMin,xMax,yMin,yMax,toX,toY,'#2563eb',3,350);
-      [[a,fa],[b,fb]].forEach(([xv,yv])=>{ctx.beginPath();ctx.arc(toX(xv),toY(yv),5.5,0,Math.PI*2);ctx.fillStyle='#64748b';ctx.fill();});
-      const yX=f(xi), k=numDiff1(f,xi), flat=Math.abs(k)<0.045, sp=(b-a)*0.35;
-      ctx.strokeStyle=flat?'#059669':'#f59e0b'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(toX(xi-sp),toY(yX-k*sp)); ctx.lineTo(toX(xi+sp),toY(yX+k*sp)); ctx.stroke();
-      ctx.beginPath(); ctx.arc(toX(xi),toY(yX),6.5,0,Math.PI*2); ctx.fillStyle=flat?'#059669':'#f59e0b'; ctx.fill();
-      document.getElementById('rolleEnds').textContent=`${fa.toFixed(2)} / ${fb.toFixed(2)}`; document.getElementById('rolleSlope').textContent=k.toFixed(3);
-      const st=document.getElementById('rolleStatus');
-      if(Math.abs(fa-fb)>0.08){st.className='status-box status-warn';st.innerHTML='⚠️ f(a) ≠ f(b)，不满足罗尔条件！';}
-      else if(flat){st.className='status-box status-success';st.innerHTML=`🎯 <strong>找到水平切线点 ξ = ${xi.toFixed(2)}！</strong>`;}
-      else{st.className='status-box status-info';st.innerHTML='👉 拖动 ξ 直到切线变水平（绿色）！';}
-    }
-    bindModeTabs('rolleModeTabs','rollePresetBox','rolleCustomBox',m=>{if(m==='preset'){rolleState={...ROLLE_PRESETS[document.getElementById('rollePreset').value]};updateRolleBounds();}else applyCustomRolle();});
-    document.getElementById('rollePreset').addEventListener('change',e=>{rolleState={...ROLLE_PRESETS[e.target.value]};updateRolleBounds();});
-    document.getElementById('btnRolleApply').addEventListener('click',applyCustomRolle); document.getElementById('rolleXiSlider').addEventListener('input',drawRolle);
-    document.getElementById('btnRolleFind').addEventListener('click',()=>{ const {f,a,b}=rolleState; let bx=(a+b)/2,md=Infinity; for(let i=1;i<300;i++){const x=a+((b-a)*i)/300,d=Math.abs(numDiff1(f,x));if(d<md){md=d;bx=x;}} document.getElementById('rolleXiSlider').value=bx.toFixed(2); drawRolle(); });
-
-    // 11. 拉格朗日中值定理
-    const LAG_PRESETS = { quad:x=>0.3*x*x+0.5, cubic:x=>0.25*x*x*x-0.9*x+1.5, ln:x=>Math.log(x+2.5)+0.5 };
-    let lagFn=LAG_PRESETS.quad;
-    function applyCustomLag(){ const e=document.getElementById('lagErrMsg'); e.style.display='none'; try{lagFn=compileMathExpr(document.getElementById('lagExprInput').value);drawLag();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function syncLagXi(){ const a=parseFloat(document.getElementById('lagASlider').value), b=parseFloat(document.getElementById('lagBSlider').value), lo=Math.min(a,b)+0.05, hi=Math.max(a,b)-0.05, sl=document.getElementById('lagXiSlider'); sl.min=lo.toFixed(2); sl.max=Math.max(lo+0.02,hi).toFixed(2); if(parseFloat(sl.value)<lo||parseFloat(sl.value)>hi)sl.value=((lo+hi)/2).toFixed(2); drawLag(); }
-    function drawLag() {
-      const c=document.getElementById('canvasLag'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), a=parseFloat(document.getElementById('lagASlider').value), b=parseFloat(document.getElementById('lagBSlider').value), xi=parseFloat(document.getElementById('lagXiSlider').value);
-      document.getElementById('lagAVal').textContent=a.toFixed(2); document.getElementById('lagBVal').textContent=b.toFixed(2); document.getElementById('lagXiVal').textContent=xi.toFixed(2);
-      const xMin=-2.2, xMax=3.8, [yMin,yMax]=computeSafeYRange(lagFn,xMin,xMax,2.5).range, pad={l:50,r:24,t:28,b:40}; ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,1); strokeSafeCurve(ctx,lagFn,xMin,xMax,yMin,yMax,toX,toY,'#2563eb',3,360);
-      const fa=lagFn(a), fb=lagFn(b), kC=Math.abs(b-a)<0.05?0:(fb-fa)/(b-a), yX=lagFn(xi), kT=numDiff1(lagFn,xi), ok=Math.abs(kT-kC)<0.06;
-      ctx.strokeStyle=ok?'#059669':'#f59e0b'; ctx.lineWidth=2.8; ctx.beginPath(); ctx.moveTo(toX(a),toY(fa)); ctx.lineTo(toX(b),toY(fb)); ctx.stroke();
-      [[a,fa,'A'],[b,fb,'B']].forEach(([xv,yv,lbl])=>{ctx.beginPath();ctx.arc(toX(xv),toY(yv),5.5,0,Math.PI*2);ctx.fillStyle='#334155';ctx.fill();ctx.fillStyle='#334155';ctx.font='bold 12px sans-serif';ctx.fillText(lbl,toX(xv)+6,toY(yv)-6);});
-      ctx.strokeStyle=ok?'#059669':'#2563eb'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(toX(xi-1.2),toY(yX-kT*1.2)); ctx.lineTo(toX(xi+1.2),toY(yX+kT*1.2)); ctx.stroke();
-      ctx.beginPath(); ctx.arc(toX(xi),toY(yX),6.5,0,Math.PI*2); ctx.fillStyle=ok?'#059669':'#2563eb'; ctx.fill();
-      document.getElementById('lagChord').textContent=kC.toFixed(3); document.getElementById('lagSlope').textContent=kT.toFixed(3);
-      const st=document.getElementById('lagStatus'); st.className=ok?'status-box status-success':'status-box status-info';
-      st.innerHTML=ok?`🎯 <strong>完美平行！</strong> 在 ξ = ${xi.toFixed(2)} 处切线平行于弦 AB！`:`👉 拖动 ξ 让蓝线与橙弦平行！`;
-    }
-    bindModeTabs('lagModeTabs','lagPresetBox','lagCustomBox',m=>{if(m==='preset'){lagFn=LAG_PRESETS[document.getElementById('lagPreset').value];drawLag();}else applyCustomLag();});
-    document.getElementById('lagPreset').addEventListener('change',e=>{lagFn=LAG_PRESETS[e.target.value];drawLag();});
-    document.getElementById('btnLagApply').addEventListener('click',applyCustomLag); document.getElementById('lagASlider').addEventListener('input',syncLagXi); document.getElementById('lagBSlider').addEventListener('input',syncLagXi); document.getElementById('lagXiSlider').addEventListener('input',drawLag);
-    document.getElementById('btnLagFind').addEventListener('click',()=>{ const a=parseFloat(document.getElementById('lagASlider').value), b=parseFloat(document.getElementById('lagBSlider').value), lo=Math.min(a,b), hi=Math.max(a,b), kC=(lagFn(b)-lagFn(a))/(b-a); let bx=(lo+hi)/2,md=Infinity; for(let i=1;i<300;i++){const x=lo+((hi-lo)*i)/300,d=Math.abs(numDiff1(lagFn,x)-kC);if(d<md){md=d;bx=x;}} document.getElementById('lagXiSlider').value=bx.toFixed(2); drawLag(); });
-
-    // 12. 函数的极值
-    const EXT_PRESETS = { cubic:x=>0.4*x*x*x-1.5*x+1.5, saddle:x=>0.3*Math.pow(x-1,3)+1.5, quartic:x=>0.25*Math.pow(x,4)-1.2*x*x+2, wave:x=>Math.sin(2*x)+0.25*x+1.5 };
-    let extFn=EXT_PRESETS.cubic;
-    function applyCustomExt(){ const e=document.getElementById('extErrMsg'); e.style.display='none'; try{extFn=compileMathExpr(document.getElementById('extExprInput').value);drawExtrema();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawExtrema() {
-      const cT=document.getElementById('canvasExtTop'), cB=document.getElementById('canvasExtBot'); if(!cT||cT.clientWidth===0) return;
-      const top=setupCanvas(cT), bot=setupCanvas(cB), curX=parseFloat(document.getElementById('extXSlider').value); document.getElementById('extXVal').textContent=curX.toFixed(2);
-      const xMin=-2.8, xMax=3.2, pad={l:50,r:24,t:28,b:28}, df=x=>numDiff1(extFn,x,1e-3);
-      const [yMinT,yMaxT]=computeSafeYRange(extFn,xMin,xMax,2.5).range, [yMinB,yMaxB]=computeSafeYRange(df,xMin,xMax,2.5).range;
-      const crits=[]; for(let i=1;i<300;i++){ const x1=xMin+((xMax-xMin)*i)/300, x2=xMin+((xMax-xMin)*(i+1))/300, d1=df(x1), d2=df(x2); if(d1*d2<=0&&Math.abs(d1)<2)crits.push({x:(x1+x2)/2,type:d1>0&&d2<0?'极大':(d1<0&&d2>0?'极小':'驻点')}); else if(Math.abs(d1)<0.03&&Math.abs(df(x1-0.15))>0.03&&Math.sign(df(x1-0.15))===Math.sign(df(x1+0.15))&&!crits.some(c=>Math.abs(c.x-x1)<0.3))crits.push({x:x1,type:'驻点(非极值)'}); }
-      top.ctx.clearRect(0,0,top.w,top.h); const gT=drawAxesGrid(top.ctx,top.w,top.h,pad,xMin,xMax,yMinT,yMaxT,1,1);
-      strokeSafeCurve(top.ctx,extFn,xMin,xMax,yMinT,yMaxT,gT.toX,gT.toY,'#2563eb',3,360);
-      crits.forEach(cr=>{const px=gT.toX(cr.x),py=gT.toY(extFn(cr.x)),col=cr.type==='极大'?'#dc2626':(cr.type==='极小'?'#059669':'#d97706'); top.ctx.beginPath(); top.ctx.arc(px,py,6,0,Math.PI*2); top.ctx.fillStyle=col; top.ctx.fill(); top.ctx.fillStyle=col; top.ctx.font='bold 11px sans-serif'; top.ctx.textAlign='center'; top.ctx.fillText(cr.type,px,py-10);});
-      top.ctx.strokeStyle='#64748b'; top.ctx.setLineDash([4,4]); top.ctx.beginPath(); top.ctx.moveTo(gT.toX(curX),pad.t); top.ctx.lineTo(gT.toX(curX),top.h); top.ctx.stroke(); top.ctx.setLineDash([]);
-      bot.ctx.clearRect(0,0,bot.w,bot.h); const gB=drawAxesGrid(bot.ctx,bot.w,bot.h,pad,xMin,xMax,yMinB,yMaxB,1,1);
-      for(let i=0;i<200;i++){const x1=xMin+((xMax-xMin)*i)/200,x2=xMin+((xMax-xMin)*(i+1))/200,dv=df((x1+x2)/2);if(!Number.isFinite(dv))continue;bot.ctx.fillStyle=dv>=0?'rgba(5,150,105,0.16)':'rgba(220,38,38,0.16)';const py=gB.toY(Math.max(yMinB,Math.min(yMaxB,dv)));bot.ctx.fillRect(gB.toX(x1),Math.min(gB.axisY,py),gB.toX(x2)-gB.toX(x1)+0.6,Math.abs(py-gB.axisY));}
-      strokeSafeCurve(bot.ctx,df,xMin,xMax,yMinB,yMaxB,gB.toX,gB.toY,'#059669',2.5,300);
-      bot.ctx.strokeStyle='#64748b'; bot.ctx.setLineDash([4,4]); bot.ctx.beginPath(); bot.ctx.moveTo(gB.toX(curX),0); bot.ctx.lineTo(gB.toX(curX),bot.h-pad.b); bot.ctx.stroke(); bot.ctx.setLineDash([]);
-      const curD=df(curX); bot.ctx.beginPath(); bot.ctx.arc(gB.toX(curX),gB.toY(curD),5.5,0,Math.PI*2); bot.ctx.fillStyle=curD>=0?'#059669':'#dc2626'; bot.ctx.fill();
-      document.getElementById('extFx').textContent=extFn(curX).toFixed(3); document.getElementById('extFpx').textContent=curD.toFixed(3);
-      const box=document.getElementById('extDiagBox'); box.className=curD>0.05?'status-box status-success':(curD<-0.05?'status-box status-danger':'status-box status-warn');
-      box.innerHTML=curD>0.05?`📈 f'(x)&gt;0：单调递增`:(curD<-0.05?`📉 f'(x)&lt;0：单调递减`:`⭐ 逼近驻点 f'(x)≈0！看两侧阴影是否变号。`);
-    }
-    bindModeTabs('extModeTabs','extPresetBox','extCustomBox',m=>{if(m==='preset'){extFn=EXT_PRESETS[document.getElementById('extPreset').value];drawExtrema();}else applyCustomExt();});
-    document.getElementById('extPreset').addEventListener('change',e=>{extFn=EXT_PRESETS[e.target.value];drawExtrema();});
-    document.getElementById('btnExtApply').addEventListener('click',applyCustomExt); document.getElementById('extXSlider').addEventListener('input',drawExtrema);
-
-    // 13. 凹凸性
-    const CONC_PRESETS = { cubic:x=>0.3*x*x*x-0.6*x+1.5, bell:x=>3/(1+x*x), sin:x=>Math.sin(1.5*x)+1.5 };
-    let concFn=CONC_PRESETS.cubic;
-    function applyCustomConc(){ const e=document.getElementById('concErrMsg'); e.style.display='none'; try{concFn=compileMathExpr(document.getElementById('concExprInput').value);drawConc();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawConc() {
-      const c=document.getElementById('canvasConc'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), x1=parseFloat(document.getElementById('concX1Slider').value), x2=parseFloat(document.getElementById('concX2Slider').value);
-      document.getElementById('concX1Val').textContent=x1.toFixed(2); document.getElementById('concX2Val').textContent=x2.toFixed(2);
-      const xMin=-2.8, xMax=3.0, [yMin,yMax]=computeSafeYRange(concFn,xMin,xMax,2.5).range, pad={l:50,r:24,t:28,b:40}; ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,1);
-      for(let i=0;i<380;i++){const a=xMin+((xMax-xMin)*i)/380,b=xMin+((xMax-xMin)*(i+1))/380,ya=concFn(a),yb=concFn(b);if(!Number.isFinite(ya)||!Number.isFinite(yb))continue;ctx.beginPath();ctx.lineWidth=3.2;ctx.strokeStyle=numDiff2(concFn,(a+b)/2)>=0?'#2563eb':'#d97706';ctx.moveTo(toX(a),toY(ya));ctx.lineTo(toX(b),toY(yb));ctx.stroke();}
-      for(let i=2;i<200;i++){const xa=xMin+((xMax-xMin)*i)/200,xb=xMin+((xMax-xMin)*(i+1))/200;if(numDiff2(concFn,xa)*numDiff2(concFn,xb)<0){const xi=(xa+xb)/2,yi=concFn(xi);ctx.beginPath();ctx.arc(toX(xi),toY(yi),6,0,Math.PI*2);ctx.fillStyle='#dc2626';ctx.fill();ctx.fillStyle='#dc2626';ctx.font='bold 11px sans-serif';ctx.fillText('★拐点',toX(xi)+6,toY(yi)-6);}}
-      const y1=concFn(x1), y2=concFn(x2), xm=(x1+x2)/2, cM=(y1+y2)/2, fM=concFn(xm);
-      ctx.strokeStyle='#059669'; ctx.lineWidth=2.5; ctx.setLineDash([5,3]); ctx.beginPath(); ctx.moveTo(toX(x1),toY(y1)); ctx.lineTo(toX(x2),toY(y2)); ctx.stroke(); ctx.setLineDash([]);
-      [[x1,y1],[x2,y2]].forEach(([xv,yv])=>{ctx.beginPath();ctx.arc(toX(xv),toY(yv),5,0,Math.PI*2);ctx.fillStyle='#059669';ctx.fill();});
-      const st=document.getElementById('concStatus'), d2=numDiff2(concFn,xm);
-      if(cM>fM+0.01){st.className='status-box status-info';st.innerHTML=`🔵 <strong>弦在曲线上方（U形 / 下凸）</strong> f'' ≈ ${d2.toFixed(2)} &gt; 0`;}
-      else if(cM<fM-0.01){st.className='status-box status-warn';st.innerHTML=`🟠 <strong>弦在曲线下方（∩形 / 上凸）</strong> f'' ≈ ${d2.toFixed(2)} &lt; 0`;}
-      else {st.className='status-box status-info';st.innerHTML='横跨拐点或近直线。';}
-    }
-    bindModeTabs('concModeTabs','concPresetBox','concCustomBox',m=>{if(m==='preset'){concFn=CONC_PRESETS[document.getElementById('concPreset').value];drawConc();}else applyCustomConc();});
-    document.getElementById('concPreset').addEventListener('change',e=>{concFn=CONC_PRESETS[e.target.value];drawConc();});
-    document.getElementById('btnConcApply').addEventListener('click',applyCustomConc); document.getElementById('concX1Slider').addEventListener('input',drawConc); document.getElementById('concX2Slider').addEventListener('input',drawConc);
-
-    // 14. 曲率（1:1等比例密切圆）
-    const CURV_PRESETS = { para:x=>0.5*x*x, sin:x=>Math.sin(1.5*x), cubic:x=>0.25*x*x*x-0.8*x };
-    let curvFn=CURV_PRESETS.para, curvAnimId=null;
-    function applyCustomCurv(){ const e=document.getElementById('curvErrMsg'); e.style.display='none'; try{curvFn=compileMathExpr(document.getElementById('curvExprInput').value);drawCurv();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawCurv() {
-      const c=document.getElementById('canvasCurv'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), x=parseFloat(document.getElementById('curvXSlider').value); document.getElementById('curvXVal').textContent=x.toFixed(2);
-      const pad={l:48,r:24,t:28,b:36}, pW=w-pad.l-pad.r, pH=h-pad.t-pad.b, sc=Math.min(pW/7,pH/5.2);
-      const xMin=-pW/(2*sc), xMax=pW/(2*sc), yMin=1-pH/(2*sc), yMax=1+pH/(2*sc); ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,1);
-      strokeSafeCurve(ctx,curvFn,xMin,xMax,yMin,yMax,toX,toY,'#2563eb',3,400);
-      const y=curvFn(x), yp=numDiff1(curvFn,x,1e-3), ypp=numDiff2(curvFn,x,2e-3), kap=Math.abs(ypp)/Math.pow(1+yp*yp,1.5), R=kap>1e-4?1/kap:Infinity;
-      if(Number.isFinite(R)&&R<40){
-        const xc=x-(yp*(1+yp*yp))/ypp, yc=y+(1+yp*yp)/ypp;
-        ctx.fillStyle='rgba(220,38,38,0.08)'; ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(toX(xc),toY(yc),R*sc,0,Math.PI*2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle='#dc2626'; ctx.setLineDash([4,3]); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(toX(x),toY(y)); ctx.lineTo(toX(xc),toY(yc)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.beginPath(); ctx.arc(toX(xc),toY(yc),4.5,0,Math.PI*2); ctx.fillStyle='#dc2626'; ctx.fill();
-      }
-      ctx.beginPath(); ctx.arc(toX(x),toY(y),6,0,Math.PI*2); ctx.fillStyle='#f59e0b'; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
-      document.getElementById('curvK').textContent=kap.toFixed(4); document.getElementById('curvR').textContent=Number.isFinite(R)&&R<999?R.toFixed(3):'∞';
-    }
-    bindModeTabs('curvModeTabs','curvPresetBox','curvCustomBox',m=>{if(m==='preset'){curvFn=CURV_PRESETS[document.getElementById('curvPreset').value];drawCurv();}else applyCustomCurv();});
-    document.getElementById('curvPreset').addEventListener('change',e=>{curvFn=CURV_PRESETS[e.target.value];drawCurv();});
-    document.getElementById('btnCurvApply').addEventListener('click',applyCustomCurv);
-    document.getElementById('curvXSlider').addEventListener('input',()=>{if(curvAnimId){cancelAnimationFrame(curvAnimId);curvAnimId=null;}drawCurv();});
-    document.getElementById('btnCurvPlay').addEventListener('click',()=>{
-      if(curvAnimId){cancelAnimationFrame(curvAnimId);curvAnimId=null;document.getElementById('btnCurvPlay').textContent='▶ 沿曲线滚动密切圆';return;}
-      const sl=document.getElementById('curvXSlider'); if(parseFloat(sl.value)>2.6)sl.value=-2.6; document.getElementById('btnCurvPlay').textContent='⏸ 暂停';
-      (function step(){let v=parseFloat(sl.value)+0.02;if(v>2.6){sl.value=2.6;drawCurv();curvAnimId=null;document.getElementById('btnCurvPlay').textContent='▶ 沿曲线滚动密切圆';return;}sl.value=v;drawCurv();curvAnimId=requestAnimationFrame(step);})();
-    });
-
-    // 15. 不定积分（斜率场）
-    const INDEF_PRESETS = { lin:x=>x, cos:x=>Math.cos(1.5*x), quad:x=>0.4*x*x-0.8 };
-    let indefFn=INDEF_PRESETS.lin, indefTable=null;
-    function rebuildIndef(){ indefTable=buildIntegralTable(indefFn,-3,3,500); drawIndef(); }
-    function applyCustomIndef(){ const e=document.getElementById('indefErrMsg'); e.style.display='none'; try{indefFn=compileMathExpr(document.getElementById('indefExprInput').value);rebuildIndef();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawIndef() {
-      const c=document.getElementById('canvasIndef'); if(!c||c.clientWidth===0||!indefTable) return;
-      const {ctx,w,h}=setupCanvas(c), C=parseFloat(document.getElementById('indefCSlider').value), x0=parseFloat(document.getElementById('indefX0Slider').value);
-      document.getElementById('indefCVal').textContent=(C>=0?'+':'')+C.toFixed(2); document.getElementById('indefX0Val').textContent=x0.toFixed(2);
-      const xMin=-2.8, xMax=2.8, yMin=-4.2, yMax=4.2, pad={l:48,r:24,t:28,b:38}; ctx.clearRect(0,0,w,h);
-      const {toX,toY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,1);
-      ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.4;
-      for(let gx=-2.5;gx<=2.51;gx+=0.35){const slp=indefFn(gx);if(!Number.isFinite(slp))continue;const a=Math.atan(slp),dx=0.11*Math.cos(a),dy=0.11*Math.sin(a);for(let gy=-3.6;gy<=3.61;gy+=0.6){ctx.beginPath();ctx.moveTo(toX(gx-dx),toY(gy-dy));ctx.lineTo(toX(gx+dx),toY(gy+dy));ctx.stroke();}}
-      const bz=indefTable.evalF(0);
-      [-2,-1,0,1,2].forEach(Ck=>strokeSafeCurve(ctx,x=>indefTable.evalF(x)-bz+Ck,xMin,xMax,yMin,yMax,toX,toY,'rgba(37,99,235,0.28)',1.8,200));
-      strokeSafeCurve(ctx,x=>indefTable.evalF(x)-bz+C,xMin,xMax,yMin,yMax,toX,toY,'#2563eb',3.4,240);
-      ctx.strokeStyle='#059669'; ctx.setLineDash([4,4]); ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(toX(x0),pad.t); ctx.lineTo(toX(x0),h-pad.b); ctx.stroke(); ctx.setLineDash([]);
-      const slp=indefFn(x0); document.getElementById('indefSlopeTag').textContent=Number.isFinite(slp)?slp.toFixed(2):'-';
-      if(Number.isFinite(slp))[-2,-1,0,1,2,C].forEach((Ck,ix)=>{const yv=indefTable.evalF(x0)-bz+Ck;if(yv<yMin||yv>yMax)return;ctx.strokeStyle=ix===5?'#f59e0b':'#059669';ctx.lineWidth=ix===5?3:1.8;ctx.beginPath();ctx.moveTo(toX(x0-0.45),toY(yv-0.45*slp));ctx.lineTo(toX(x0+0.45),toY(yv+0.45*slp));ctx.stroke();});
-    }
-    bindModeTabs('indefModeTabs','indefPresetBox','indefCustomBox',m=>{if(m==='preset'){indefFn=INDEF_PRESETS[document.getElementById('indefPreset').value];rebuildIndef();}else applyCustomIndef();});
-    document.getElementById('indefPreset').addEventListener('change',e=>{indefFn=INDEF_PRESETS[e.target.value];rebuildIndef();});
-    document.getElementById('btnIndefApply').addEventListener('click',applyCustomIndef); document.getElementById('indefCSlider').addEventListener('input',drawIndef); document.getElementById('indefX0Slider').addEventListener('input',drawIndef);
-
-    // 16. 定积分概念
-    const DEF_PRESETS = { para:{f:x=>0.3*x*x+0.4,a:0,b:3}, sin:{f:x=>Math.sin(x)+1.4,a:0,b:3.5}, circle:{f:x=>Math.sqrt(Math.max(0,9-x*x)),a:0,b:3} };
-    let defState = {...DEF_PRESETS.para}, defAnimId=null;
-    function applyCustomDef(){ const e=document.getElementById('defErrMsg'); e.style.display='none'; try{const fn=compileMathExpr(document.getElementById('defExprInput').value),a=parseFloat(document.getElementById('defAInput').value),b=parseFloat(document.getElementById('defBInput').value);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a+0.2)throw new Error('需 b>a+0.2');defState={f:fn,a,b};drawDefint();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawDefint() {
-      const c=document.getElementById('canvasDefint'); if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), {f,a,b}=defState, n=parseInt(document.getElementById('defNSlider').value,10), m=document.getElementById('defMethod').value;
-      document.getElementById('defNVal').textContent=n;
-      const xMin=a-0.4, xMax=b+0.4, [yMin,yMax]=computeSafeYRange(f,a,b,2.2).range, pad={l:50,r:24,t:28,b:40}; ctx.clearRect(0,0,w,h);
-      const {toX,toY,axisY}=drawAxesGrid(ctx,w,h,pad,xMin,xMax,yMin,yMax,1,1);
-      const dx=(b-a)/n; let sn=0;
-      for(let i=0;i<n;i++){
-        const x0=a+i*dx, x1=x0+dx; let hv=0;
-        if(m==='left')hv=f(x0); else if(m==='right')hv=f(x1); else if(m==='mid')hv=f((x0+x1)/2);
-        else { let bst=m==='upper'?-Infinity:Infinity; for(let k=0;k<=20;k++){const v=f(x0+(dx*k)/20);if(Number.isFinite(v))bst=m==='upper'?Math.max(bst,v):Math.min(bst,v);} hv=Number.isFinite(bst)?bst:0; }
-        if(!Number.isFinite(hv))hv=0; sn+=hv*dx;
-        ctx.fillStyle=hv>=0?'rgba(37,99,235,0.28)':'rgba(239,68,68,0.28)'; ctx.strokeStyle='rgba(37,99,235,0.75)'; ctx.lineWidth=n>50?0.6:1.2;
-        const py=toY(hv); ctx.fillRect(toX(x0),Math.min(axisY,py),toX(x1)-toX(x0),Math.abs(py-axisY)); ctx.strokeRect(toX(x0),Math.min(axisY,py),toX(x1)-toX(x0),Math.abs(py-axisY));
-      }
-      strokeSafeCurve(ctx,f,xMin,xMax,yMin,yMax,toX,toY,'#1e40af',3,340);
-      let ex=0; const exN=400, edx=(b-a)/exN; for(let i=0;i<exN;i++){const y1=f(a+i*edx),y2=f(a+(i+1)*edx);if(Number.isFinite(y1)&&Number.isFinite(y2))ex+=0.5*(y1+y2)*edx;}
-      document.getElementById('defSn').textContent=sn.toFixed(4); document.getElementById('defExact').textContent=ex.toFixed(4); document.getElementById('defErr').textContent=Math.abs(sn-ex).toFixed(4);
-    }
-    bindModeTabs('defModeTabs','defPresetBox','defCustomBox',m=>{if(m==='preset'){defState={...DEF_PRESETS[document.getElementById('defPreset').value]};drawDefint();}else applyCustomDef();});
-    document.getElementById('defPreset').addEventListener('change',e=>{defState={...DEF_PRESETS[e.target.value]};drawDefint();});
-    document.getElementById('btnDefApply').addEventListener('click',applyCustomDef); document.getElementById('defMethod').addEventListener('change',drawDefint);
-    document.getElementById('defNSlider').addEventListener('input',()=>{if(defAnimId){cancelAnimationFrame(defAnimId);defAnimId=null;}drawDefint();});
-    document.getElementById('btnDefPlay').addEventListener('click',()=>{
-      if(defAnimId){cancelAnimationFrame(defAnimId);defAnimId=null;document.getElementById('btnDefPlay').textContent='▶ n 加密逼近';return;}
-      const sl=document.getElementById('defNSlider'); sl.value=2; document.getElementById('btnDefPlay').textContent='⏸ 暂停'; let lt=0;
-      (function step(t){if(t-lt>55){lt=t;let v=parseInt(sl.value,10)+1;sl.value=v;drawDefint();if(v>=80){defAnimId=null;document.getElementById('btnDefPlay').textContent='▶ n 加密逼近';return;}}defAnimId=requestAnimationFrame(step);})();
-    });
-
-    // 17. 变上限积分
-    const FTC_PRESETS = { sinShift:{f:t=>Math.sin(t)+1.2,a:-1,xMin:-2.6,xMax:4.6}, cosSign:{f:t=>Math.cos(1.5*t),a:-1,xMin:-2.6,xMax:4.6}, para:{f:t=>0.25*t*t,a:-1,xMin:-2.6,xMax:4.6}, gauss:{f:t=>2*Math.exp(-0.5*t*t),a:-1,xMin:-2.6,xMax:4.6} };
-    let ftcState={f:FTC_PRESETS.sinShift.f,a:-1,xMin:-2.6,xMax:4.6,yTop:[-0.5,3],yBot:[-3.5,7.5],table:null}, ftcAnimId=null;
-    function rebuildFtcState(){ const s=ftcState; s.table=buildIntegralTable(s.f,s.xMin,s.xMax); s.yTop=computeSafeYRange(s.f,s.xMin,s.xMax,2.2).range; const Fa=s.table.evalF(s.a); let b0=0,b1=0; for(let i=0;i<s.table.F0.length;i++){const v=s.table.F0[i]-Fa;b0=Math.min(b0,v);b1=Math.max(b1,v);} const p=Math.max(0.8,(b1-b0)*0.16); s.yBot=[b0-p,b1+p]; const sl=document.getElementById('ftcXSlider'); sl.min=(s.xMin+0.1).toFixed(2); sl.max=(s.xMax-0.1).toFixed(2); if(parseFloat(sl.value)<parseFloat(sl.min)||parseFloat(sl.value)>parseFloat(sl.max))sl.value=Math.min(parseFloat(sl.max),s.a+1.5).toFixed(2); drawFTC(); }
-    function applyCustomFTC(){ const e=document.getElementById('ftcErrMsg'),w=document.getElementById('ftcWarnMsg'); e.style.display='none'; w.style.display='none'; try{const fn=compileMathExpr(document.getElementById('ftcExprInput').value),a=parseFloat(document.getElementById('ftcAInput').value),xM=parseFloat(document.getElementById('ftcMaxInput').value);if(!Number.isFinite(a)||!Number.isFinite(xM)||xM<=a+0.5)throw new Error('区间无效');const x0=Math.min(a-1.2,xM-2);if(computeSafeYRange(fn,x0,xM).empty)throw new Error('无实数定义');ftcState.f=fn;ftcState.a=a;ftcState.xMin=x0;ftcState.xMax=xM;rebuildFtcState();if(ftcState.table.hasNaN){w.textContent='⚠️ 存在奇点已隔离';w.style.display='block';}}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawFTC() {
-      const cT=document.getElementById('canvasFtcTop'), cB=document.getElementById('canvasFtcBottom'); if(!cT||cT.clientWidth===0||!ftcState.table) return;
-      const top=setupCanvas(cT), bot=setupCanvas(cB), s=ftcState, curX=parseFloat(document.getElementById('ftcXSlider').value), showM=document.getElementById('chkFtcMicro').checked;
-      document.getElementById('ftcXVal').textContent=curX.toFixed(2); const pad={l:52,r:28,t:30,b:28}, toX=x=>pad.l+((x-s.xMin)/(s.xMax-s.xMin))*(top.w-pad.l-pad.r);
-      const Fa=s.table.evalF(s.a), curF=s.table.evalF(curX)-Fa, curS=s.f(curX), dxM=(s.xMax-s.xMin)*0.038;
-      { const {ctx,w,h}=top,[yMin,yMax]=s.yTop,toY=y=>pad.t+(1-(y-yMin)/(yMax-yMin))*(h-pad.t-pad.b); ctx.clearRect(0,0,w,h); const aY=Math.min(Math.max(toY(0),pad.t),h-pad.b),xS=Math.min(s.a,curX),xE=Math.max(s.a,curX),fl=curX<s.a?-1:1; for(let i=0;i<220;i++){const t1=xS+((xE-xS)*i)/220,t2=xS+((xE-xS)*(i+1))/220,fv=s.f((t1+t2)/2);if(!Number.isFinite(fv))continue;ctx.fillStyle=fv*fl>=0?'rgba(37,99,235,0.24)':'rgba(239,68,68,0.24)';const py=toY(Math.max(yMin,Math.min(yMax,fv)));ctx.fillRect(toX(t1),Math.min(aY,py),toX(t2)-toX(t1)+0.6,Math.abs(py-aY));} if(showM&&Number.isFinite(curS)&&curX+dxM<=s.xMax){const py=toY(Math.max(yMin,Math.min(yMax,curS)));ctx.fillStyle='rgba(245,158,11,0.45)';ctx.fillRect(toX(curX),Math.min(aY,py),toX(curX+dxM)-toX(curX),Math.abs(py-aY));} ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(pad.l,aY);ctx.lineTo(w-pad.r,aY);ctx.moveTo(toX(0),pad.t);ctx.lineTo(toX(0),h-pad.b);ctx.stroke(); strokeSafeCurve(ctx,s.f,s.xMin,s.xMax,yMin,yMax,toX,toY,'#1e40af',3); ctx.strokeStyle='#059669';ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(toX(curX),pad.t);ctx.lineTo(toX(curX),h);ctx.stroke();ctx.setLineDash([]); if(Number.isFinite(curS)){ctx.beginPath();ctx.strokeStyle='#2563eb';ctx.lineWidth=4;ctx.moveTo(toX(curX),aY);ctx.lineTo(toX(curX),toY(curS));ctx.stroke();} }
-      { const {ctx,w,h}=bot,[yMin,yMax]=s.yBot,toY=y=>pad.t+(1-(y-yMin)/(yMax-yMin))*(h-pad.t-pad.b); ctx.clearRect(0,0,w,h); const aY=Math.min(Math.max(toY(0),pad.t),h-pad.b); ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(pad.l,aY);ctx.lineTo(w-pad.r,aY);ctx.moveTo(toX(0),pad.t);ctx.lineTo(toX(0),h-pad.b);ctx.stroke(); const phi=x=>s.table.evalF(x)-Fa; ctx.setLineDash([5,4]); strokeSafeCurve(ctx,phi,s.xMin,s.xMax,yMin,yMax,toX,toY,'#cbd5e1',2,220); ctx.setLineDash([]); const s0=Math.min(s.a,curX),s1=Math.max(s.a,curX); if(s1>s0+1e-4)strokeSafeCurve(ctx,phi,s0,s1,yMin,yMax,toX,toY,'#059669',3.2,180); ctx.strokeStyle='#059669';ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(toX(curX),0);ctx.lineTo(toX(curX),h-pad.b);ctx.stroke();ctx.setLineDash([]); if(Number.isFinite(curS)){const sp=(s.xMax-s.xMin)*0.12;ctx.beginPath();ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.moveTo(toX(curX-sp),toY(curF-curS*sp));ctx.lineTo(toX(curX+sp),toY(curF+curS*sp));ctx.stroke();ctx.beginPath();ctx.arc(toX(curX),toY(curF),6,0,Math.PI*2);ctx.fillStyle='#059669';ctx.fill();} }
-      document.getElementById('mFx').textContent=Number.isFinite(curS)?curS.toFixed(3):'-'; document.getElementById('mFp').textContent=Number.isFinite(curS)?curS.toFixed(3):'-'; document.getElementById('mArea').textContent=curF.toFixed(3);
-    }
-    bindModeTabs('ftcModeTabs','ftcPresetBox','ftcCustomBox',m=>{if(m==='preset'){const p=FTC_PRESETS[document.getElementById('ftcPreset').value];ftcState={...ftcState,...p};rebuildFtcState();}else applyCustomFTC();});
-    document.getElementById('ftcPreset').addEventListener('change',()=>{const p=FTC_PRESETS[document.getElementById('ftcPreset').value];ftcState={...ftcState,...p};rebuildFtcState();});
-    document.getElementById('btnFtcApply').addEventListener('click',applyCustomFTC); document.getElementById('ftcXSlider').addEventListener('input',()=>{if(ftcAnimId){cancelAnimationFrame(ftcAnimId);ftcAnimId=null;}drawFTC();});
-    document.getElementById('chkFtcMicro').addEventListener('change',drawFTC); document.getElementById('btnFtcReset').addEventListener('click',()=>{if(ftcAnimId){cancelAnimationFrame(ftcAnimId);ftcAnimId=null;}document.getElementById('ftcXSlider').value=ftcState.a;drawFTC();});
-    document.getElementById('btnFtcPlay').addEventListener('click',()=>{ const btn=document.getElementById('btnFtcPlay'); if(ftcAnimId){cancelAnimationFrame(ftcAnimId);ftcAnimId=null;btn.textContent='▶ 动态扫描';return;} const sl=document.getElementById('ftcXSlider'),mx=parseFloat(sl.max); if(parseFloat(sl.value)>=mx-0.1)sl.value=ftcState.a; btn.textContent='⏸ 暂停'; (function step(){let v=parseFloat(sl.value)+(ftcState.xMax-ftcState.xMin)*0.004;if(v>=mx){sl.value=mx;drawFTC();ftcAnimId=null;btn.textContent='▶ 动态扫描';return;}sl.value=v;drawFTC();ftcAnimId=requestAnimationFrame(step);})(); });
-
-    // 18. 牛顿-莱布尼茨公式
-    const NL_PRESETS = { cubic:{f:x=>0.25*x*x+0.5,xMin:-1,xMax:4.5,defA:0.5,defB:3.2}, wave:{f:x=>Math.sin(1.5*x)+0.6,xMin:-1,xMax:4.5,defA:0.2,defB:3.5}, exp:{f:x=>2*Math.exp(-0.5*x),xMin:-0.5,xMax:4.5,defA:0,defB:2.8}, inv:{f:x=>1.5/x,xMin:0.4,xMax:4.5,defA:0.8,defB:3.5} };
-    let nlState={f:NL_PRESETS.cubic.f,xMin:-1,xMax:4.5,yTop:[-0.5,5],yBot:[-4,9],table:null};
-    function rebuildNlState(dA,dB){ const s=nlState; s.table=buildIntegralTable(s.f,s.xMin,s.xMax); s.yTop=computeSafeYRange(s.f,s.xMin,s.xMax,2).range; let f0=Infinity,f1=-Infinity; for(let i=0;i<s.table.F0.length;i++){f0=Math.min(f0,s.table.F0[i]);f1=Math.max(f1,s.table.F0[i]);} s.yBot=[f0-3.8,f1+3.8]; const sA=document.getElementById('nlASlider'),sB=document.getElementById('nlBSlider'); sA.min=sB.min=s.xMin.toFixed(2); sA.max=sB.max=s.xMax.toFixed(2); if(dA!==undefined)sA.value=dA; if(dB!==undefined)sB.value=dB; drawNL(); }
-    function applyCustomNL(){ const e=document.getElementById('nlErrMsg'),w=document.getElementById('nlWarnMsg'); e.style.display='none'; w.style.display='none'; try{const fn=compileMathExpr(document.getElementById('nlExprInput').value),x0=parseFloat(document.getElementById('nlMinInput').value),x1=parseFloat(document.getElementById('nlMaxInput').value);if(!Number.isFinite(x0)||!Number.isFinite(x1)||x1<=x0+0.5)throw new Error('区间无效');if(computeSafeYRange(fn,x0,x1).empty)throw new Error('无实数定义');nlState.f=fn;nlState.xMin=x0;nlState.xMax=x1;rebuildNlState((x0+(x1-x0)*0.2).toFixed(2),(x0+(x1-x0)*0.78).toFixed(2));if(nlState.table.hasNaN){w.textContent='⚠️ 存在奇点已隔离';w.style.display='block';}}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function drawNL() {
-      const cT=document.getElementById('canvasNlTop'), cB=document.getElementById('canvasNlBottom'); if(!cT||cT.clientWidth===0||!nlState.table) return;
-      const top=setupCanvas(cT), bot=setupCanvas(cB), s=nlState, a=parseFloat(document.getElementById('nlASlider').value), b=parseFloat(document.getElementById('nlBSlider').value), C=parseFloat(document.getElementById('nlCSlider').value);
-      document.getElementById('nlAVal').textContent=a.toFixed(2); document.getElementById('nlBVal').textContent=b.toFixed(2); document.getElementById('nlCVal').textContent=(C>=0?'+':'')+C.toFixed(2);
-      const pad={l:52,r:95,t:30,b:28}, toX=x=>pad.l+((x-s.xMin)/(s.xMax-s.xMin))*(top.w-pad.l-pad.r), Fa=s.table.evalF(a)+C, Fb=s.table.evalF(b)+C, diff=Fb-Fa;
-      { const {ctx,w,h}=top,[yMin,yMax]=s.yTop,toY=y=>pad.t+(1-(y-yMin)/(yMax-yMin))*(h-pad.t-pad.b); ctx.clearRect(0,0,w,h); const aY=Math.min(Math.max(toY(0),pad.t),h-pad.b),xL=Math.min(a,b),xR=Math.max(a,b),dir=b>=a?1:-1; for(let i=0;i<220;i++){const t1=xL+((xR-xL)*i)/220,t2=xL+((xR-xL)*(i+1))/220,fv=s.f((t1+t2)/2);if(!Number.isFinite(fv))continue;ctx.fillStyle=fv*dir>=0?'rgba(37,99,235,0.28)':'rgba(239,68,68,0.28)';const py=toY(Math.max(yMin,Math.min(yMax,fv)));ctx.fillRect(toX(t1),Math.min(aY,py),toX(t2)-toX(t1)+0.6,Math.abs(py-aY));} ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(pad.l,aY);ctx.lineTo(w-pad.r+20,aY);ctx.moveTo(toX(0),pad.t);ctx.lineTo(toX(0),h-pad.b);ctx.stroke(); strokeSafeCurve(ctx,s.f,s.xMin,s.xMax,yMin,yMax,toX,toY,'#1e40af',3); [[a,'#64748b','a'],[b,'#2563eb','b']].forEach(([xv,col,lbl])=>{ctx.strokeStyle=col;ctx.setLineDash([4,4]);ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(toX(xv),pad.t);ctx.lineTo(toX(xv),h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.font='bold 12px sans-serif';ctx.fillText(`${lbl}=${xv.toFixed(2)}`,toX(xv)+4,pad.t+14);}); }
-      { const {ctx,w,h}=bot,[yMin,yMax]=s.yBot,toY=y=>pad.t+(1-(y-yMin)/(yMax-yMin))*(h-pad.t-pad.b); ctx.clearRect(0,0,w,h); const aY=Math.min(Math.max(toY(0),pad.t),h-pad.b); ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(pad.l,aY);ctx.lineTo(w-pad.r+20,aY);ctx.moveTo(toX(0),pad.t);ctx.lineTo(toX(0),h-pad.b);ctx.stroke(); ctx.setLineDash([4,4]); strokeSafeCurve(ctx,x=>s.table.evalF(x),s.xMin,s.xMax,yMin,yMax,toX,toY,'#cbd5e1',1.8,200); ctx.setLineDash([]); strokeSafeCurve(ctx,x=>s.table.evalF(x)+C,s.xMin,s.xMax,yMin,yMax,toX,toY,'#d97706',3.2,240); const rX=w-pad.r+18, ya=toY(Fa), yb=toY(Fb); ctx.setLineDash([4,4]); ctx.lineWidth=1.5; ctx.strokeStyle='#64748b'; ctx.beginPath(); ctx.moveTo(toX(a),0); ctx.lineTo(toX(a),ya); ctx.lineTo(rX+6,ya); ctx.stroke(); ctx.strokeStyle='#2563eb'; ctx.beginPath(); ctx.moveTo(toX(b),0); ctx.lineTo(toX(b),yb); ctx.lineTo(rX+6,yb); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle='#059669'; ctx.lineWidth=3.5; ctx.beginPath(); ctx.moveTo(rX,ya); ctx.lineTo(rX,yb); ctx.moveTo(rX-5,ya); ctx.lineTo(rX+5,ya); ctx.moveTo(rX-5,yb); ctx.lineTo(rX+5,yb); ctx.stroke(); ctx.fillStyle='#059669'; ctx.font='bold 12px Consolas,sans-serif'; ctx.textAlign='left'; ctx.fillText(`Δ=${diff.toFixed(2)}`,rX+8,(ya+yb)/2+4); [[a,Fa,'#64748b'],[b,Fb,'#2563eb']].forEach(([xv,yv,col])=>{ctx.beginPath();ctx.arc(toX(xv),toY(yv),6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}); }
-      document.getElementById('nlFa').textContent=Fa.toFixed(3); document.getElementById('nlFb').textContent=Fb.toFixed(3); document.getElementById('nlDiff').textContent=diff.toFixed(3); document.getElementById('nlArea').textContent=diff.toFixed(3);
-    }
-    bindModeTabs('nlModeTabs','nlPresetBox','nlCustomBox',m=>{if(m==='preset'){const p=NL_PRESETS[document.getElementById('nlPreset').value];nlState={...nlState,f:p.f,xMin:p.xMin,xMax:p.xMax};rebuildNlState(p.defA,p.defB);}else applyCustomNL();});
-    document.getElementById('nlPreset').addEventListener('change',()=>{const p=NL_PRESETS[document.getElementById('nlPreset').value];nlState={...nlState,f:p.f,xMin:p.xMin,xMax:p.xMax};rebuildNlState(p.defA,p.defB);});
-    document.getElementById('btnNlApply').addEventListener('click',applyCustomNL); document.getElementById('nlASlider').addEventListener('input',drawNL); document.getElementById('nlBSlider').addEventListener('input',drawNL); document.getElementById('nlCSlider').addEventListener('input',drawNL);
-
-    // 19. 3D 旋转体（支持复用简易 3D 轨道控制器）
-    function attachOrbit(dom, getCamState, onUpdate) {
-      let drag=false, prev={x:0,y:0};
-      dom.addEventListener('mousedown',e=>{drag=true;prev={x:e.clientX,y:e.clientY};});
-      window.addEventListener('mouseup',()=>{drag=false;});
-      window.addEventListener('mousemove',e=>{if(!drag)return;const st=getCamState();st.th-=(e.clientX-prev.x)*0.008;st.ph=Math.max(0.15,Math.min(Math.PI-0.15,st.ph-(e.clientY-prev.y)*0.008));prev={x:e.clientX,y:e.clientY};onUpdate();});
-      dom.addEventListener('wheel',e=>{e.preventDefault();const st=getCamState();st.dist=Math.max(3.5,Math.min(20,st.dist+e.deltaY*0.006));onUpdate();},{passive:false});
-    }
-    function createBasicThreeScene(container, camState, targetX) {
-      const w=container.clientWidth||700, h=container.clientHeight||500, sc=new THREE.Scene(); sc.background=new THREE.Color(0x0f172a);
-      const cam=new THREE.PerspectiveCamera(42,w/h,0.1,100), ren=new THREE.WebGLRenderer({antialias:true});
-      ren.setSize(w,h); ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); container.appendChild(ren.domElement);
-      sc.add(new THREE.AmbientLight(0xffffff,0.65)); const d1=new THREE.DirectionalLight(0xffffff,0.85); d1.position.set(5,8,6); sc.add(d1);
-      const d2=new THREE.DirectionalLight(0x93c5fd,0.4); d2.position.set(-4,-5,-4); sc.add(d2);
-      const grid=new THREE.GridHelper(16,16,0x334155,0x1e293b); grid.position.set(targetX,-2.4,0); sc.add(grid);
-      sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2,0,0),new THREE.Vector3(16,0,0)]),new THREE.LineBasicMaterial({color:0xf87171})));
-      sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-2.8,0),new THREE.Vector3(0,3.2,0)]),new THREE.LineBasicMaterial({color:0x34d399})));
-      const grp=new THREE.Group(); sc.add(grp);
-      return { sc, cam, ren, grp };
-    }
-
-    const VOL_PRESETS = { sqrt:{f:x=>Math.sqrt(Math.max(0,x)),a:0,b:3.5}, vase:{f:x=>0.45*Math.sin(1.8*x)+1.1,a:0,b:3.5}, cone:{f:x=>0.4*x+0.4,a:0,b:3.5}, horn:{f:x=>1.6/(x+0.7),a:0,b:3.5} };
-    let volState={f:VOL_PRESETS.sqrt.f,a:0,b:3.5}, three1=null, cam1={th:0.65,ph:1.1,dist:7.5}, volAnimId=null;
-    const safeR = (fn,x) => { const y=fn(x); return Number.isFinite(y)?Math.min(6,Math.abs(y)):0; };
-    function updateCam1(){ if(!three1)return; const t=new THREE.Vector3((volState.a+volState.b)/2,0,0); three1.cam.position.set(t.x+cam1.dist*Math.sin(cam1.ph)*Math.sin(cam1.th),t.y+cam1.dist*Math.cos(cam1.ph),t.z+cam1.dist*Math.sin(cam1.ph)*Math.cos(cam1.th)); three1.cam.lookAt(t); }
-    function resizeThree(){
-      const c=document.getElementById('threeContainer');
-      if(!three1&&typeof THREE!=='undefined'){ three1=createBasicThreeScene(c,cam1,1.75); attachOrbit(three1.ren.domElement,()=>cam1,updateCam1); updateCam1(); rebuildVolumeMesh(); (function lp(){requestAnimationFrame(lp);if(activeModule==='vol3d')three1.ren.render(three1.sc,three1.cam);})(); }
-      else if(three1&&c.clientWidth>0){ three1.cam.aspect=c.clientWidth/c.clientHeight; three1.cam.updateProjectionMatrix(); three1.ren.setSize(c.clientWidth,c.clientHeight); }
-    }
-    function applyCustomVol(){ const e=document.getElementById('volErrMsg'); e.style.display='none'; try{const fn=compileMathExpr(document.getElementById('volExprInput').value),a=parseFloat(document.getElementById('volAInput').value),b=parseFloat(document.getElementById('volBInput').value);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a+0.2)throw new Error('需 b>a+0.2');if(computeSafeYRange(fn,a,b).empty)throw new Error('无实数定义');volState={f:fn,a,b};const sl=document.getElementById('diskXSlider');sl.min=(a+0.05).toFixed(2);sl.max=(b-0.05).toFixed(2);sl.value=((a+b)/2).toFixed(2);updateCam1();rebuildVolumeMesh();}catch(err){e.textContent='❌ '+err.message;e.style.display='block';} }
-    function rebuildVolumeMesh() {
-      if(!three1) return; const grp=three1.grp; while(grp.children.length>0){const o=grp.children[0];if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();grp.remove(o);}
-      const {f,a,b}=volState, deg=parseInt(document.getElementById('thetaSlider').value,10), maxT=(deg*Math.PI)/180;
-      const showD=document.getElementById('chkShowDisk').checked, diskX=parseFloat(document.getElementById('diskXSlider').value), showR=document.getElementById('chkShowRiemann').checked, rN=parseInt(document.getElementById('riemannNSlider').value,10);
-      document.getElementById('thetaVal').textContent=deg+'°'; document.getElementById('diskXVal').textContent=diskX.toFixed(2); document.getElementById('riemannNVal').textContent=rN;
-      const xS=52, rS=Math.max(8,Math.round((deg/360)*52)), pos=[], idx=[];
-      for(let i=0;i<=xS;i++){const x=a+((b-a)*i)/xS,r=safeR(f,x);for(let j=0;j<=rS;j++){const t=(maxT*j)/rS;pos.push(x,r*Math.cos(t),r*Math.sin(t));}}
-      for(let i=0;i<xS;i++)for(let j=0;j<rS;j++){const p0=i*(rS+1)+j,p1=(i+1)*(rS+1)+j,p2=(i+1)*(rS+1)+(j+1),p3=i*(rS+1)+(j+1);idx.push(p0,p1,p3,p1,p2,p3);}
-      const sG=new THREE.BufferGeometry(); sG.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); sG.setIndex(idx); sG.computeVertexNormals();
-      grp.add(new THREE.Mesh(sG,new THREE.MeshPhongMaterial({color:0x3b82f6,transparent:true,opacity:showR?0.25:0.62,side:THREE.DoubleSide,shininess:70})));
-      grp.add(new THREE.Mesh(sG,new THREE.MeshBasicMaterial({color:0x93c5fd,wireframe:true,transparent:true,opacity:0.16})));
-      if(deg<358){[0,maxT].forEach((ang,ix)=>{const pP=[],pI=[];for(let i=0;i<=xS;i++){const x=a+((b-a)*i)/xS,r=safeR(f,x);pP.push(x,0,0,x,r*Math.cos(ang),r*Math.sin(ang));}for(let i=0;i<xS;i++){const k=i*2;pI.push(k,k+2,k+1,k+2,k+3,k+1);}const dG=new THREE.BufferGeometry();dG.setAttribute('position',new THREE.Float32BufferAttribute(pP,3));dG.setIndex(pI);dG.computeVertexNormals();grp.add(new THREE.Mesh(dG,new THREE.MeshPhongMaterial({color:ix===0?0x10b981:0xf59e0b,transparent:true,opacity:0.45,side:THREE.DoubleSide})));});}
-      const rD=safeR(f,diskX);
-      if(showD){const dg=new THREE.CylinderGeometry(rD,rD,Math.max(0.05,(b-a)*0.03),44);dg.rotateZ(Math.PI/2);const dm=new THREE.Mesh(dg,new THREE.MeshPhongMaterial({color:0xf59e0b,transparent:true,opacity:0.88,shininess:90}));dm.position.set(diskX,0,0);grp.add(dm);}
-      if(showR){const dx=(b-a)/rN;for(let i=0;i<rN;i++){const xm=a+(i+0.5)*dx,rm=safeR(f,xm),g=new THREE.CylinderGeometry(rm,rm,dx*0.94,32);g.rotateZ(Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:0x60a5fa,transparent:true,opacity:0.68}));m.position.set(xm,0,0);grp.add(m);}}
-      let vSum=0; const vn=220,vdx=(b-a)/vn; for(let i=0;i<vn;i++){const r1=safeR(f,a+i*vdx),r2=safeR(f,a+(i+1)*vdx);vSum+=0.5*(r1*r1+r2*r2)*vdx;}
-      document.getElementById('mRadius').textContent=rD.toFixed(2); document.getElementById('mVolume').textContent=(Math.PI*vSum).toFixed(2);
-    }
-    bindModeTabs('volModeTabs','volPresetBox','volCustomBox',m=>{if(m==='preset'){volState={...VOL_PRESETS[document.getElementById('volPreset').value]};updateCam1();rebuildVolumeMesh();}else applyCustomVol();});
-    document.getElementById('volPreset').addEventListener('change',e=>{volState={...VOL_PRESETS[e.target.value]};updateCam1();rebuildVolumeMesh();});
-    document.getElementById('btnVolApply').addEventListener('click',applyCustomVol); document.getElementById('thetaSlider').addEventListener('input',rebuildVolumeMesh);
-    document.getElementById('diskXSlider').addEventListener('input',rebuildVolumeMesh); document.getElementById('riemannNSlider').addEventListener('input',rebuildVolumeMesh);
-    document.getElementById('chkShowDisk').addEventListener('change',e=>{document.getElementById('diskSliderWrap').style.display=e.target.checked?'block':'none';rebuildVolumeMesh();});
-    document.getElementById('chkShowRiemann').addEventListener('change',e=>{document.getElementById('riemannSliderWrap').style.display=e.target.checked?'block':'none';rebuildVolumeMesh();});
-    document.getElementById('btnVolPlay').addEventListener('click',()=>{ const btn=document.getElementById('btnVolPlay'); if(volAnimId){cancelAnimationFrame(volAnimId);volAnimId=null;btn.textContent='▶ 动画 0°→360°';return;} const sl=document.getElementById('thetaSlider'); if(parseInt(sl.value,10)>=355)sl.value=1; btn.textContent='⏸ 暂停'; (function step(){let v=parseInt(sl.value,10)+3;if(v>=360){sl.value=360;rebuildVolumeMesh();volAnimId=null;btn.textContent='▶ 动画 0°→360°';return;}sl.value=v;rebuildVolumeMesh();volAnimId=requestAnimationFrame(step);})(); });
-
-    // 20. 反常积分 & 3D 托里拆利小号
-    let impTab='inf', impAnimId=null, threeHorn=null, camHorn={th:0.55,ph:1.15,dist:10.5};
-    function setImpP(v){ document.getElementById('impPSlider').value=v; updateImpView(); }
-    function setUnbP(v){ document.getElementById('impUnbPSlider').value=v; updateImpView(); }
-    function updateCamHorn(){ if(!threeHorn)return; const b=parseFloat(document.getElementById('hornBSlider').value), t=new THREE.Vector3((1+b)/2,0,0); threeHorn.cam.position.set(t.x+camHorn.dist*Math.sin(camHorn.ph)*Math.sin(camHorn.th),t.y+camHorn.dist*Math.cos(camHorn.ph),t.z+camHorn.dist*Math.sin(camHorn.ph)*Math.cos(camHorn.th)); threeHorn.cam.lookAt(t); }
-    function rebuildHornMesh() {
-      const c=document.getElementById('hornContainer'); if(!threeHorn&&typeof THREE!=='undefined'){ threeHorn=createBasicThreeScene(c,camHorn,3.5); attachOrbit(threeHorn.ren.domElement,()=>camHorn,updateCamHorn); (function lp(){requestAnimationFrame(lp);if(activeModule==='improper'&&impTab==='horn')threeHorn.ren.render(threeHorn.sc,threeHorn.cam);})(); }
-      if(!threeHorn) return; if(c.clientWidth>0){ threeHorn.cam.aspect=c.clientWidth/c.clientHeight; threeHorn.cam.updateProjectionMatrix(); threeHorn.ren.setSize(c.clientWidth,c.clientHeight); }
-      updateCamHorn();
-      const grp=threeHorn.grp; while(grp.children.length>0){const o=grp.children[0];if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();grp.remove(o);}
-      const b=parseFloat(document.getElementById('hornBSlider').value); document.getElementById('hornBVal').textContent=b.toFixed(1);
-      const xS=70, rS=44, pos=[], idx=[];
-      for(let i=0;i<=xS;i++){const x=1+((b-1)*i)/xS, r=1/x; for(let j=0;j<=rS;j++){const t=(2*Math.PI*j)/rS; pos.push(x,r*Math.cos(t),r*Math.sin(t));}}
-      for(let i=0;i<xS;i++)for(let j=0;j<rS;j++){const p0=i*(rS+1)+j,p1=(i+1)*(rS+1)+j,p2=(i+1)*(rS+1)+(j+1),p3=i*(rS+1)+(j+1);idx.push(p0,p1,p3,p1,p2,p3);}
-      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
-      grp.add(new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:0xf59e0b,transparent:true,opacity:0.7,side:THREE.DoubleSide,shininess:80})));
-      grp.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfef3c7,wireframe:true,transparent:true,opacity:0.18})));
-      const vol=Math.PI*(1-1/b); let area=0; const an=200, adx=(b-1)/an; for(let i=0;i<an;i++){const xm=1+(i+0.5)*adx; area+=2*Math.PI*(1/xm)*Math.sqrt(1+Math.pow(xm,-4))*adx;}
-      document.getElementById('impM1Title').textContent=`体积 V(1→${b.toFixed(1)})`; document.getElementById('impVal1').textContent=vol.toFixed(4)+' (→π)';
-      document.getElementById('impM2Title').textContent=`表面积 S(1→${b.toFixed(1)})`; document.getElementById('impVal2').textContent=area.toFixed(2)+' (→∞)';
-      document.getElementById('impStatus').className='status-box status-warn'; document.getElementById('impStatus').innerHTML=`🎺 体积被严格封顶在 <strong>π ≈ 3.1416</strong>，而表面积随 b 增大无限发散！`;
-    }
-    function updateImpView() {
-      const c=document.getElementById('canvasImp'), hc=document.getElementById('hornContainer');
-      if(impTab==='horn'){ c.style.display='none'; hc.style.display='block'; document.getElementById('impBadge').textContent='3D 托里拆利小号：y = 1/x (x ∈ [1, b]) 绕 X 轴旋转'; rebuildHornMesh(); return; }
-      c.style.display='block'; hc.style.display='none'; if(!c||c.clientWidth===0) return;
-      const {ctx,w,h}=setupCanvas(c), pad={l:52,r:24,t:30,b:40}; ctx.clearRect(0,0,w,h);
-      if(impTab==='inf'){
-        const p=parseFloat(document.getElementById('impPSlider').value), b=parseFloat(document.getElementById('impBSlider').value);
-        document.getElementById('impPVal').textContent=p.toFixed(2); document.getElementById('impBVal').textContent=b.toFixed(1);
-        document.getElementById('impBadge').textContent=`无穷限反常积分 ∫₁ᵇ x⁻ᵖ dx（b=${b.toFixed(1)}, p=${p.toFixed(2)}）`;
-        const {toX,toY,axisY}=drawAxesGrid(ctx,w,h,pad,0.2,Math.max(12,b+1),0,1.6,Math.max(1,Math.round(b/10)),0.4);
-        const fn=x=>Math.pow(x,-p), conv=p>1;
-        for(let i=0;i<280;i++){const x1=1+((b-1)*i)/280,x2=1+((b-1)*(i+1))/280,py=toY(fn((x1+x2)/2));ctx.fillStyle=conv?'rgba(5,150,105,0.26)':'rgba(220,38,38,0.24)';ctx.fillRect(toX(x1),py,toX(x2)-toX(x1)+0.6,axisY-py);}
-        strokeSafeCurve(ctx,fn,0.4,Math.max(12,b+1),0,1.6,toX,toY,conv?'#059669':'#dc2626',3,350);
-        const val=Math.abs(p-1)<1e-4?Math.log(b):(Math.pow(b,1-p)-1)/(1-p);
-        document.getElementById('impM1Title').textContent=`有限区间 ∫₁^${b.toFixed(0)} x⁻ᵖdx`; document.getElementById('impVal1').textContent=val.toFixed(4);
-        document.getElementById('impM2Title').textContent='无穷极限 (b→+∞)'; document.getElementById('impVal2').textContent=conv?(1/(p-1)).toFixed(4):'+∞ (发散)';
-        const st=document.getElementById('impStatus'); st.className=conv?'status-box status-success':'status-box status-danger';
-        st.innerHTML=conv?`✅ <strong>收敛（p = ${p.toFixed(2)} &gt; 1）</strong>：尾巴衰减足够快，总面积收敛于 1/(p-1) = ${(1/(p-1)).toFixed(4)}。`:`❌ <strong>发散（p = ${p.toFixed(2)} ≤ 1）</strong>：虽然曲线贴近 X 轴，但面积无限累加趋向 +∞！`;
-      } else {
-        const p=parseFloat(document.getElementById('impUnbPSlider').value), a=parseFloat(document.getElementById('impASlider').value);
-        document.getElementById('impUnbPVal').textContent=p.toFixed(2); document.getElementById('impAVal').textContent=a.toFixed(2);
-        document.getElementById('impBadge').textContent=`瑕积分 ∫ₐ¹ x⁻ᵖ dx（瑕点 x=0, a=${a.toFixed(2)}, p=${p.toFixed(2)}）`;
-        const {toX,toY,axisY}=drawAxesGrid(ctx,w,h,pad,-0.05,1.15,0,8,0.2,2);
-        const fn=x=>x<=0?NaN:Math.pow(x,-p), conv=p<1;
-        for(let i=0;i<240;i++){const x1=a+((1-a)*i)/240,x2=a+((1-a)*(i+1))/240,py=toY(Math.min(8,fn((x1+x2)/2)));ctx.fillStyle=conv?'rgba(5,150,105,0.26)':'rgba(220,38,38,0.24)';ctx.fillRect(toX(x1),py,toX(x2)-toX(x1)+0.6,axisY-py);}
-        strokeSafeCurve(ctx,fn,0.005,1.15,0,8,toX,toY,conv?'#059669':'#dc2626',3,350);
-        const val=Math.abs(p-1)<1e-4?-Math.log(a):(1-Math.pow(a,1-p))/(1-p);
-        document.getElementById('impM1Title').textContent=`积分 ∫_${a.toFixed(2)}^1 x⁻ᵖdx`; document.getElementById('impVal1').textContent=val.toFixed(4);
-        document.getElementById('impM2Title').textContent='瑕积分极限 (a→0⁺)'; document.getElementById('impVal2').textContent=conv?(1/(1-p)).toFixed(4):'+∞ (发散)';
-        const st=document.getElementById('impStatus'); st.className=conv?'status-box status-success':'status-box status-danger';
-        st.innerHTML=conv?`✅ <strong>收敛（p = ${p.toFixed(2)} &lt; 1）</strong>：纵向上冲速度温和，面积收敛于 1/(1-p) = ${(1/(1-p)).toFixed(4)}。`:`❌ <strong>发散（p = ${p.toFixed(2)} ≥ 1）</strong>：靠近 Y 轴的竖直缝隙面积无穷大！`;
-      }
-    }
-    document.querySelectorAll('#impTabs .mode-tab').forEach(tab=>tab.addEventListener('click',()=>{
-      document.querySelectorAll('#impTabs .mode-tab').forEach(t=>t.classList.remove('active')); tab.classList.add('active'); impTab=tab.dataset.tab;
-      document.getElementById('impCtrlInf').style.display=impTab==='inf'?'block':'none';
-      document.getElementById('impCtrlUnb').style.display=impTab==='unb'?'block':'none';
-      document.getElementById('impCtrlHorn').style.display=impTab==='horn'?'block':'none';
-      updateImpView();
-    }));
-    ['impPSlider','impBSlider','impUnbPSlider','impASlider','hornBSlider'].forEach(id=>document.getElementById(id).addEventListener('input',updateImpView));
-    document.getElementById('btnImpInfPlay').addEventListener('click',()=>{
-      const btn=document.getElementById('btnImpInfPlay'); if(impAnimId){cancelAnimationFrame(impAnimId);impAnimId=null;btn.textContent='▶ 动画延伸 b → 50';return;}
-      const sl=document.getElementById('impBSlider'); sl.value=2; btn.textContent='⏸ 暂停';
-      (function step(){let v=parseFloat(sl.value)+0.4;if(v>=50){sl.value=50;updateImpView();impAnimId=null;btn.textContent='▶ 动画延伸 b → 50';return;}sl.value=v;updateImpView();impAnimId=requestAnimationFrame(step);})();
-    });
-
-    // 启动初始化
     window.addEventListener('resize', () => { if (DRAW_MAP[activeModule]) DRAW_MAP[activeModule](); });
     window.addEventListener('load', () => {
-      buildSidebar(); renderFormula(TOPICS[0].formula);
+      buildSidebar(); refreshFormula();
       drawSeq(); rebuildIndef(); rebuildFtcState(); rebuildNlState(0.5, 3.2);
     });
+    document.getElementById('btnDemoMode').addEventListener('click', () => setDemo(!demoMode));
+    document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
   </script>
 </body>
 </html>
