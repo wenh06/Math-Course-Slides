@@ -350,7 +350,7 @@
         <div class="ctrl-group"><div class="ctrl-label"><span>谐波数 N</span><span class="val-tag" id="frNVal">9</span></div><input type="range" id="frNSlider" min="1" max="99" step="2" value="9" /><div class="btn-row" style="margin-top:7px;"><button class="btn btn-primary" id="btnFrPlay">▶ 动画 N：1 → 49</button><button class="btn btn-accent" id="btnFrSound">🔊 听谐波叠加</button></div></div>
         <div class="ctrl-group"><div class="metric-grid"><div class="metric-card"><div class="m-title">过冲 / 跳高（数值）</div><div class="m-val" id="frOver" style="color:var(--err);">-</div></div><div class="metric-card"><div class="m-title">理论 Gibbs 极限</div><div class="m-val" id="frTheory" style="color:var(--warn);">8.95%</div></div></div></div>
         <div id="frStatus" class="status-box status-info"></div>
-        <div class="ctrl-group"><p class="note-text">• Gibbs 现象：跳变点附近部分和永远冲出约 8.95%×跳高，N 再大也不消失——收敛是逐点的，不是一致的；峰变窄但峰高不变。</p></div>
+        <div class="ctrl-group"><p class="note-text">• Gibbs 现象：跳变点附近部分和永远冲出约 8.95%×跳高，N 再大也不消失——收敛是逐点的，不是一致的；峰变窄但峰高不变。<br>• 🔊 <strong>听谐波叠加</strong>：把当前 N 个谐波实时合成声音——N=1 是纯音，N 越大音色越"方"。音色即频谱，耳朵在替你做 Fourier 分析。再点一次停止。</p></div>
       </div>
     </div>
 
